@@ -1,0 +1,20 @@
+# Secretos y configuración local
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+
+# Dependencias y compilación
+node_modules/
+dist/
+build/
+.next/
+.vercel/
+__pycache__/
+*.pyc
+.venv/
+
+# Registros y sistema
+*.log
+.DS_Store
+Thumbs.db
