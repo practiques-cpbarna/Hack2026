@@ -1,0 +1,121 @@
+{
+ "filas": 291600,
+ "pacientes_entreno": 342,
+ "pseudobrote": {
+  "prueba": "segundo año",
+  "dias_de_prueba": 124830,
+  "frecuencia_real": 0.095,
+  "brier_modelo": 0.07623,
+  "brier_modelo_general": 0.08018,
+  "brier_frecuencia_personal": 0.083,
+  "auc_modelo": 0.763,
+  "auc_modelo_general": 0.716,
+  "auc_frecuencia_personal": 0.674,
+  "brier_manana_como_hoy": 0.13509,
+  "auc_manana_como_hoy": 0.579,
+  "mejora_sobre_frecuencia_personal": 0.082,
+  "mejora_sobre_modelo_general": 0.049,
+  "calibracion": [
+   {
+    "tramo": "[0.0, 0.05)",
+    "dias": 56591,
+    "riesgo_predicho": 0.029,
+    "ocurrio": 0.033
+   },
+   {
+    "tramo": "[0.05, 0.1)",
+    "dias": 34820,
+    "riesgo_predicho": 0.071,
+    "ocurrio": 0.077
+   },
+   {
+    "tramo": "[0.1, 0.2)",
+    "dias": 21370,
+    "riesgo_predicho": 0.139,
+    "ocurrio": 0.152
+   },
+   {
+    "tramo": "[0.2, 0.3)",
+    "dias": 6555,
+    "riesgo_predicho": 0.241,
+    "ocurrio": 0.257
+   },
+   {
+    "tramo": "[0.3, 0.5)",
+    "dias": 4003,
+    "riesgo_predicho": 0.377,
+    "ocurrio": 0.375
+   },
+   {
+    "tramo": "[0.5, 1.0)",
+    "dias": 1491,
+    "riesgo_predicho": 0.636,
+    "ocurrio": 0.598
+   }
+  ]
+ },
+ "pseudobrote_manana": {
+  "prueba": "segundo año, con el sueño de esa noche",
+  "dias_de_prueba": 124830,
+  "frecuencia_real": 0.095,
+  "brier_modelo": 0.0756,
+  "brier_modelo_general": 0.07967,
+  "brier_frecuencia_personal": 0.083,
+  "auc_modelo": 0.77,
+  "auc_modelo_general": 0.724,
+  "auc_frecuencia_personal": 0.674,
+  "brier_manana_como_hoy": 0.13509,
+  "auc_manana_como_hoy": 0.579,
+  "mejora_sobre_frecuencia_personal": 0.089,
+  "mejora_sobre_modelo_general": 0.051
+ },
+ "moderado_grave": {
+  "prueba": "segundo año",
+  "dias_de_prueba": 124830,
+  "frecuencia_real": 0.0432,
+  "brier_modelo": 0.03824,
+  "brier_modelo_general": 0.03979,
+  "brier_frecuencia_personal": 0.04073,
+  "auc_modelo": 0.777,
+  "auc_modelo_general": 0.737,
+  "auc_frecuencia_personal": 0.693,
+  "mejora_sobre_frecuencia_personal": 0.061,
+  "mejora_sobre_modelo_general": 0.039
+ },
+ "pseudobrote_por_semanas": {
+  "prueba": "última semana de cada mes",
+  "dias_de_prueba": 77292,
+  "frecuencia_real": 0.0899,
+  "brier_modelo": 0.0732,
+  "brier_modelo_general": 0.07708,
+  "brier_frecuencia_personal": 0.07893,
+  "auc_modelo": 0.758,
+  "auc_modelo_general": 0.707,
+  "auc_frecuencia_personal": 0.673,
+  "brier_manana_como_hoy": 0.13124,
+  "auc_manana_como_hoy": 0.572,
+  "mejora_sobre_frecuencia_personal": 0.073,
+  "mejora_sobre_modelo_general": 0.05
+ },
+ "usuarios_nuevos": {
+  "pacientes": 58,
+  "brier_modelo": 0.07795,
+  "brier_frecuencia_global": 0.08159,
+  "auc_modelo": 0.694,
+  "margen_medio": 0.149,
+  "margen_medio_conocidos": 0.078
+ },
+ "fatiga": {
+  "error_medio_modelo": 0.996,
+  "error_medio_manana_como_hoy": 1.072,
+  "error_medio_media_personal": 1.379
+ },
+ "recuperacion": {
+  "calor": 0.59,
+  "frio": 0.23,
+  "sueno_malo": 0.3,
+  "estres": 0.43,
+  "exceso": 0.22
+ },
+ "perfiles_acierto": 0.52
+}

@@ -1,0 +1,27 @@
+{
+ "paciente": "P0123",
+ "prediccion_para": "2026-07-08",
+ "riesgo_pseudobrote": 97,
+ "margen": [
+  94,
+  99
+ ],
+ "motivos": [
+  {
+   "factor": "calor previsto",
+   "aporte": 3.5
+  },
+  {
+   "factor": "fiebre o infección",
+   "aporte": 0.8
+  },
+  {
+   "factor": "subida brusca de temperatura",
+   "aporte": 0.6
+  }
+ ],
+ "fatiga_prevista": 10.0,
+ "lo_que_paso": {
+  "pseudobrote": true
+ }
+}
