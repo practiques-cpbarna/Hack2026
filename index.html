@@ -1,0 +1,853 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B0B0C">
+<title>Demà, millor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap">
+<style>
+:root {
+  --fondo: #0B0B0C; --casilla: #18181B; --pista: #26262B; --linea: #2E2E34;
+  --texto: #F5F3EE; --suave: #BDBDC6; --borde: #8A8A94;
+  --fatiga: #BDB8F0; --arena: #F0C8A0; --verde: #A9D0B6; --azul: #6FA8DC; --rojo: #FF6B6B;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #000; }
+body { font-family: 'Outfit', system-ui, sans-serif; font-size: 19px; line-height: 1.35; color: var(--texto); -webkit-font-smoothing: antialiased; }
+#marco { max-width: 430px; min-height: 100vh; min-height: 100dvh; margin: 0 auto; background: var(--fondo); position: relative; display: flex; flex-direction: column; }
+.pantalla { flex: 1; padding: 24px 24px 20px; display: flex; flex-direction: column; gap: 14px; }
+h1 { margin: 0; font-size: 28px; font-weight: 500; line-height: 1.15; }
+h2 { margin: 0; font-size: 22px; font-weight: 500; }
+.suave { color: var(--suave); } .peq { font-size: 17px; }
+.eti { font-size: 15px; font-weight: 600; letter-spacing: 0.16em; color: var(--suave); margin-bottom: 6px; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid var(--fatiga); outline-offset: 2px; }
+.btn { min-height: 60px; padding: 0 20px; border-radius: 30px; border: 2px solid var(--borde); background: transparent; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 10px; text-align: center; }
+.btn.claro { background: var(--texto); color: var(--fondo); border-color: var(--texto); font-weight: 600; }
+.btn.activo { background: var(--fatiga); color: var(--fondo); border-color: var(--fatiga); font-weight: 600; }
+.btn.arena.activo { background: var(--arena); border-color: var(--arena); }
+.btn.grande { min-height: 68px; font-size: 20px; border-radius: 34px; }
+.enlace { background: none; border: 0; padding: 0; color: var(--fatiga); font-weight: 500; min-height: 48px; display: flex; align-items: center; gap: 6px; }
+.casilla { background: var(--casilla); border-radius: 18px; padding: 12px 14px; border: 0; text-align: left; width: 100%; display: block; }
+.rejilla2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.rejilla3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.rejilla4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.rejilla5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.fila { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sep { border-top: 2px solid var(--linea); padding-top: 18px; }
+.barra { height: 14px; border-radius: 7px; background: var(--pista); overflow: hidden; }
+.barra > div { height: 100%; border-radius: 7px; }
+.causa { display: flex; align-items: center; gap: 10px; min-height: 60px; background: var(--casilla); border-radius: 18px; padding: 8px 14px; font-weight: 500; line-height: 1.15; }
+.consejos { background: var(--arena); color: var(--fondo); border-radius: 18px; padding: 12px 16px; font-weight: 500; line-height: 1.2; display: flex; flex-direction: column; gap: 10px; }
+.consejos > div { display: flex; align-items: center; gap: 12px; }
+.aviso { background: var(--arena); color: var(--fondo); border-radius: 18px; padding: 12px 16px; display: flex; align-items: center; gap: 12px; font-weight: 600; line-height: 1.2; }
+.oscura { background: var(--casilla); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.abajo { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: min(430px, 100%); padding: 12px 24px calc(16px + env(safe-area-inset-bottom)); background: var(--fondo); border-top: 2px solid var(--linea); display: flex; gap: 12px; z-index: 3; }
+#app:has(.abajo) .pantalla { padding-bottom: 124px; }
+.abajo .btn.grande { flex: 1; }
+.redondo { width: 68px; height: 68px; flex-shrink: 0; border-radius: 34px; border: 2px solid var(--suave); background: transparent; display: flex; align-items: center; justify-content: center; }
+.redondo.oyendo { background: var(--fatiga); color: var(--fondo); border-color: var(--fatiga); }
+.registro { display: flex; align-items: center; gap: 14px; min-height: 72px; border: 0; border-bottom: 2px solid var(--linea); background: none; width: 100%; text-align: left; padding: 6px 0; }
+.punto { width: 18px; height: 18px; border-radius: 9px; flex-shrink: 0; }
+.campo { background: var(--casilla); border-radius: 18px; padding: 12px 16px; display: block; }
+.campo input, .campo select { width: 100%; border: 0; background: transparent; font-size: 24px; font-weight: 500; padding: 4px 0 0; outline: none; color-scheme: dark; }
+.importe { display: flex; align-items: baseline; justify-content: center; gap: 8px; }
+.importe input { width: 190px; border: 0; background: transparent; text-align: right; font-size: 84px; font-weight: 500; line-height: 1; outline: none; }
+.interruptor { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; width: 100%; background: var(--casilla); border: 0; border-radius: 18px; padding: 0 16px; text-align: left; }
+.interruptor i { width: 54px; height: 32px; border-radius: 16px; background: var(--pista); position: relative; flex-shrink: 0; }
+.interruptor i::after { content: ''; position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 12px; background: var(--suave); transition: left .15s; }
+.interruptor[aria-pressed="true"] i { background: var(--fatiga); }
+.interruptor[aria-pressed="true"] i::after { left: 26px; background: var(--fondo); }
+.grafica { position: relative; width: 100%; aspect-ratio: 342 / 236; }
+.grafica svg { display: block; width: 100%; height: 100%; }
+.grafica button { position: absolute; width: 52px; height: 52px; border-radius: 26px; border: 0; background: transparent; transform: translate(-50%, -50%); }
+.rojo { background: var(--rojo); color: var(--fondo); border-radius: 22px; padding: 16px 18px; }
+#aviso-flotante { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); width: max-content; background: var(--texto); color: var(--fondo); font-weight: 600; padding: 12px 20px; border-radius: 24px; max-width: 380px; text-align: center; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 5; }
+#aviso-flotante.visible { opacity: 1; }
+#hoja { position: fixed; inset: 0; background: rgba(0, 0, 0, .7); display: none; align-items: flex-end; justify-content: center; z-index: 6; }
+#hoja.visible { display: flex; }
+#hoja > div { width: 100%; max-width: 430px; background: var(--casilla); border-radius: 24px 24px 0 0; padding: 22px 24px calc(22px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 14px; }
+#hoja input { width: 100%; min-height: 60px; border-radius: 18px; border: 2px solid var(--borde); background: var(--fondo); padding: 0 16px; font-size: 20px; }
+.ondas { display: flex; align-items: center; gap: 5px; height: 48px; }
+.ondas span { width: 5px; border-radius: 3px; background: var(--fatiga); animation: onda 1s ease-in-out infinite; }
+@keyframes onda { 0%, 100% { height: 10px; } 50% { height: 44px; } }
+@media (prefers-reduced-motion: reduce) { .ondas span { animation: none; height: 24px; } }
+@media print { body, #marco { background: #fff; color: #000; } .abajo, .no-imprimir { display: none !important; } .suave, .eti { color: #333; } .oscura, .casilla { background: #f2f2f2; } }
+</style>
+</head>
+<body>
+<div id="marco"><main id="app"></main></div>
+<div id="aviso-flotante" role="status" aria-live="polite"></div>
+<div id="hoja" role="dialog" aria-modal="true" aria-label="Voz"><div id="hoja-dentro"></div></div>
+
+<script>
+// ---------------------------------------------------------------------------
+// Fechas y formato. La demo transcurre el martes 14 de julio de 2026, por la tarde.
+// ---------------------------------------------------------------------------
+const HOY = '2026-07-14';
+const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const MESES_LARGO = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+const fecha = (s) => new Date(s + 'T12:00:00');
+const iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const mas = (s, n) => { const d = fecha(s); d.setDate(d.getDate() + n); return iso(d); };
+const diasEntre = (a, b) => Math.round((fecha(b) - fecha(a)) / 864e5);
+const largo = (s) => { const d = fecha(s); return DIAS[d.getDay()] + ' ' + d.getDate() + ' de ' + MESES_LARGO[d.getMonth()]; };
+const corto = (s) => { const d = fecha(s); return d.getDate() + ' ' + MESES[d.getMonth()]; };
+const eur = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' €';
+const limita = (x, a, b) => Math.max(a, Math.min(b, x));
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+const NIVEL = ['Nada', 'Leve', 'Moderado', 'Alto'];
+const NIVEL_PSEUDO = ['Día normal', 'Pseudobrote leve', 'Pseudobrote moderado', 'Pseudobrote grave'];
+const ACTIVIDAD = ['Nada', 'Ligera', 'Moderada', 'Intensa'];
+const CATEGORIAS = { terapias: 'Terapias', material: 'Material', desplazamientos: 'Desplazamientos', cuidados: 'Cuidados' };
+
+// ---------------------------------------------------------------------------
+// Iconos
+// ---------------------------------------------------------------------------
+const TRAZOS = {
+  termo: '<path d="M10 4a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0z"/>',
+  luna: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  rayo: '<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',
+  pulso: '<path d="M3 12h4l3-7 4 14 3-7h4"/>',
+  gota: '<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/>',
+  reloj: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  cartera: '<path d="M3 7h15a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H3zM16 13.5h2"/>',
+  micro: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  mas: '<path d="M12 5v14M5 12h14"/>',
+  atras: '<path d="M15 6l-6 6 6 6"/>',
+  caja: '<path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/>',
+  coche: '<path d="M3 16v-3l2-5h14l2 5v3zM7 16v2M17 16v2"/>',
+  corazon: '<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
+  ajustes: '<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/>',
+  camara: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  campana: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>',
+  ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+};
+const ico = (n, color = 'currentColor', t = 28, grosor = 2.2) =>
+  `<svg width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="${grosor}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0">${TRAZOS[n]}</svg>`;
+
+// ---------------------------------------------------------------------------
+// Datos de ejemplo y guardado en el propio navegador
+// ---------------------------------------------------------------------------
+const CLAVE = 'dema_millor_v1';
+
+function datosIniciales() {
+  let s = 7;
+  const azar = () => { s = (s * 1664525 + 1013904223) % 4294967296; return s / 4294967296; };
+  const dias = {};
+  // Tres meses de historial corriente
+  for (let i = 93; i >= 14; i--) {
+    const f = mas(HOY, -i);
+    const estacion = 20 + (93 - i) * 0.1;
+    const tmax = Math.round(estacion + (azar() - 0.5) * 6);
+    const pseudo = i % 19 === 0 ? 1 : 0;
+    dias[f] = {
+      tmax, fatiga: limita(Math.round(4.4 + (azar() - 0.5) * 3 + pseudo * 2.4), 1, 9), pseudo,
+      sueno: limita(Math.round(6.5 + (azar() - 0.5) * 3), 3, 9), estres: Math.floor(azar() * 2.4),
+      calor: pseudo ? 2 : Math.floor(azar() * 1.6), actividad: 1 + Math.floor(azar() * 2), fiebre: false, consejos: null,
+    };
+  }
+  // Las dos últimas semanas, como en el diseño
+  const fat = [4, 5, 4, 6, 7, 5, 4, 4, 5, 8, 6, 5, 5];
+  const tmp = [27, 28, 27, 30, 33, 29, 27, 26, 28, 35, 31, 28, 27];
+  fat.forEach((v, k) => {
+    dias[mas(HOY, k - 13)] = {
+      tmax: tmp[k], fatiga: v, pseudo: 0, sueno: v >= 6 ? 5 : 7, estres: v >= 6 ? 2 : 1,
+      calor: tmp[k] >= 30 ? 2 : 0, actividad: 2, fiebre: false, consejos: null,
+    };
+  });
+  Object.assign(dias['2026-07-05'], { pseudo: 1, calor: 2, consejos: true });
+  Object.assign(dias['2026-07-10'], {
+    pseudo: 2, calor: 3, actividad: 3, sueno: 6, estres: 1, consejos: false,
+    nota: 'Fui andando al mercado a mediodía y a la vuelta se me nubló la vista un rato.',
+  });
+  dias[HOY] = { tmax: 27 }; // hoy aún no ha contestado nada
+
+  const gastos = [];
+  let id = 1;
+  const g = (f, concepto, importe, cat, tique) => gastos.push({ id: id++, fecha: f, concepto, importe, cat, tique: !!tique });
+  ['2026-01-12', '2026-03-02', '2026-04-20', '2026-06-08'].forEach((f) => g(f, 'Fisioterapia, bono de 10 sesiones', 400, 'terapias', true));
+  g('2026-07-13', 'Fisioterapia', 40, 'terapias', true);
+  g('2026-02-03', 'Barras para el baño', 240, 'material', true);
+  g('2026-02-17', 'Silla de ducha', 185, 'material', true);
+  g('2026-03-21', 'Plantillas', 300, 'material', true);
+  g('2026-05-06', 'Bastón plegable', 36, 'material');
+  g('2026-07-02', 'Chaleco refrigerante', 129, 'material', true);
+  ['01', '02', '03', '04', '05', '06', '07'].forEach((m) => g(`2026-${m}-01`, 'Abono de transporte adaptado', 86, 'desplazamientos'));
+  g('2026-07-09', 'Taxi al hospital', 18, 'desplazamientos');
+  g('2026-04-11', 'Cuidado de un familiar, 8 h', 120, 'cuidados');
+  g('2026-05-23', 'Cuidado de un familiar, 6 h', 90, 'cuidados');
+  g('2026-06-27', 'Cuidado de un familiar, 8 h', 120, 'cuidados');
+  g('2026-07-10', 'Farmacia', 12, 'material');
+
+  const ayudas = [
+    { id: 1, concepto: 'Prestación de dependencia', pedida: '2025-10-03', cuantia: 387, tipo: 'mensual', estado: 'pendiente' },
+    { id: 2, concepto: 'Adaptar el baño', pedida: '2026-01-20', cuantia: 1500, tipo: 'unico', estado: 'recibida', recibidaFecha: '2026-04-26', recibidaCuantia: 1200 },
+  ];
+  return {
+    nombre: 'Marta', dias, gastos, ayudas,
+    prevision: { tmax: 35, sensacion: 36 },
+    ajustes: { predicciones: true, investigacion: false },
+    avisoVisto: false,
+  };
+}
+
+let D;
+try { D = JSON.parse(localStorage.getItem(CLAVE)); } catch (e) { D = null; }
+if (!D || !D.dias) D = datosIniciales();
+const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(D)); } catch (e) { /* sin almacenamiento, sigue en memoria */ } };
+
+// ---------------------------------------------------------------------------
+// Predicción. Versión reducida del modelo: los mismos factores y la misma forma
+// (cada factor suma su peso), con los pesos de ejemplo de una persona sensible al calor.
+// ---------------------------------------------------------------------------
+const PESOS = { calor: 0.30, subida: 0.40, sueno: 0.80, estres: 0.50, esfuerzo: 0.60, fiebre: 1.30, arrastre: 0.35, consejos: 0.30 };
+const AFECTA = [['Calor', 'termo', 92, 'Mucho'], ['Dormir poco', 'luna', 64, 'Bastante'], ['Estrés', 'rayo', 40, 'Algo'], ['Esfuerzo', 'pulso', 22, 'Poco']];
+
+function mediaFatiga() {
+  const v = Object.keys(D.dias).filter((f) => f < HOY && D.dias[f].fatiga != null).slice(-28).map((f) => D.dias[f].fatiga);
+  return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 5;
+}
+
+function predecir() {
+  const hoy = D.dias[HOY] || {};
+  const ayer = D.dias[mas(HOY, -1)] || {};
+  const base = mediaFatiga();
+  const fatigaHoy = hoy.fatiga != null ? hoy.fatiga : ayer.fatiga != null ? ayer.fatiga : base;
+  const subidaGrados = Math.max(0, D.prevision.tmax - (hoy.tmax != null ? hoy.tmax : D.prevision.tmax));
+  const calor = Math.max(0, D.prevision.sensacion - 24) / 6;
+  const subida = subidaGrados / 5;
+  const sueno = hoy.sueno != null ? Math.max(0, 6 - hoy.sueno) / 2 : 0;
+  const estres = hoy.estres != null ? Math.max(0, hoy.estres - 1) : 0;
+  const esfuerzo = hoy.actividad === 3 ? 1 : 0;
+  const fiebre = hoy.fiebre ? 1 : 0;
+
+  const aporta = {
+    calor: PESOS.calor * calor + PESOS.subida * subida,
+    sueno: PESOS.sueno * sueno,
+    estres: PESOS.estres * estres,
+    esfuerzo: PESOS.esfuerzo * esfuerzo,
+    fiebre: PESOS.fiebre * fiebre,
+    arrastre: PESOS.arrastre * (fatigaHoy - base),
+  };
+  const suma = Object.values(aporta).reduce((a, b) => a + b, 0);
+  const fatiga = limita(Math.round(base + suma), 0, 10);
+
+  const textos = {
+    calor: [subidaGrados >= 5 ? `Sube ${Math.round(subidaGrados)} °C` : `Calor: ${D.prevision.tmax} °C`, 'termo'],
+    sueno: ['Poco sueño', 'luna'], estres: ['Estrés alto', 'rayo'], esfuerzo: ['Mucho esfuerzo hoy', 'pulso'],
+    fiebre: ['Fiebre', 'termo'], arrastre: ['Vienes con fatiga', 'pulso'],
+  };
+  const causas = Object.keys(aporta).filter((k) => aporta[k] >= 0.3).sort((a, b) => aporta[b] - aporta[a]).slice(0, 4)
+    .map((k) => ({ clave: k, texto: textos[k][0], icono: textos[k][1] }));
+
+  const catalogo = {
+    calor: [['No salgas de 13 a 17 h', 'reloj'], ['Lleva agua fría', 'gota']],
+    sueno: [['Acuéstate pronto esta noche', 'luna']],
+    estres: [['Deja huecos de descanso mañana', 'reloj']],
+    esfuerzo: [['Mañana, actividad suave', 'pulso']],
+    fiebre: [['Si la fiebre sigue, llama a tu equipo', 'campana']],
+    arrastre: [['Reparte las tareas durante el día', 'reloj']],
+  };
+  let consejos = [];
+  causas.forEach((c) => { consejos = consejos.concat(catalogo[c.clave]); });
+  consejos = consejos.slice(0, 3);
+  if (!consejos.length) consejos = [['Día tranquilo: sigue como hasta ahora', 'ok']];
+
+  // El riesgo de pseudobrote no se enseña: solo decide si hay aviso.
+  const z = -2.4 + 0.7 * calor + 0.5 * subida + 0.6 * sueno + 0.4 * estres + 0.6 * esfuerzo + 1.5 * fiebre;
+  const riesgo = 1 / (1 + Math.exp(-z));
+  return { fatiga, nivel: fatiga >= 7 ? 'alta' : fatiga >= 4 ? 'media' : 'baja', causas, consejos, aviso: riesgo >= 0.45, riesgo };
+}
+
+// ---------------------------------------------------------------------------
+// Dinero
+// ---------------------------------------------------------------------------
+function cuentas() {
+  const anio = HOY.slice(0, 4);
+  const gastos = D.gastos.filter((g) => g.fecha.slice(0, 4) === anio);
+  const gastado = gastos.reduce((a, g) => a + g.importe, 0);
+  const ayudas = D.ayudas.filter((a) => a.estado === 'recibida' && (a.recibidaFecha || '').slice(0, 4) === anio)
+    .reduce((s, a) => s + (a.recibidaCuantia || 0), 0);
+  const esperas = D.ayudas.filter((a) => a.estado !== 'denegada').map((a) => [a.pedida, a.estado === 'recibida' ? a.recibidaFecha : HOY]);
+  const enEspera = gastos.filter((g) => esperas.some(([d, h]) => g.fecha >= d && g.fecha <= h)).reduce((a, g) => a + g.importe, 0);
+  const porCat = {};
+  Object.keys(CATEGORIAS).forEach((c) => { porCat[c] = gastos.filter((g) => g.cat === c).reduce((a, g) => a + g.importe, 0); });
+  const pendientes = D.ayudas.filter((a) => a.estado === 'pendiente');
+  const masLarga = pendientes.length ? Math.max(...pendientes.map((a) => diasEntre(a.pedida, HOY))) : 0;
+  return { gastado, ayudas, bolsillo: Math.max(0, gastado - ayudas), enEspera, porCat, pendientes, masLarga };
+}
+
+// ---------------------------------------------------------------------------
+// Estado de la pantalla
+// ---------------------------------------------------------------------------
+const E = { vista: 'inicio', dia: null, rango: 14, q: null, gasto: null, recibiendo: null };
+
+function ir(vista, extra) {
+  E.vista = vista;
+  Object.assign(E, extra || {});
+  pinta();
+  window.scrollTo(0, 0);
+}
+
+function avisa(texto) {
+  const el = document.getElementById('aviso-flotante');
+  el.textContent = texto;
+  el.classList.add('visible');
+  clearTimeout(avisa.t);
+  avisa.t = setTimeout(() => el.classList.remove('visible'), 2600);
+}
+
+const volver = (vista, texto) => `<button class="enlace" data-a="ir" data-v="${vista}">${ico('atras', 'currentColor', 24, 2.4)}${texto}</button>`;
+const barraAbajo = () => `<div class="abajo no-imprimir">
+  <button class="btn claro grande" data-a="nuevo-gasto">${ico('mas', 'currentColor', 24, 2.6)}Apuntar gasto</button>
+  <button class="redondo" data-a="voz" aria-label="Hablar">${ico('micro', 'currentColor', 30)}</button></div>`;
+
+// ---------------------------------------------------------------------------
+// Pantallas
+// ---------------------------------------------------------------------------
+function vInicio() {
+  const p = predecir();
+  const hoy = D.dias[HOY] || {};
+  const c = cuentas();
+  const arco = Math.round(540 * p.fatiga / 10);
+  const botonesSueno = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => `<button class="btn" style="min-height:52px;padding:0" data-a="sueno" data-n="${n}">${n}</button>`).join('');
+  return `<div class="pantalla">
+    <div class="fila"><div class="suave peq">${largo(HOY)}</div>
+      <button class="redondo" style="width:48px;height:48px;border:0" data-a="ir" data-v="ajustes" aria-label="Ajustes y privacidad">${ico('ajustes', 'var(--suave)', 26)}</button></div>
+
+    ${p.aviso && !D.avisoVisto ? `<div class="aviso" role="alert">${ico('campana', 'currentColor', 30)}<div style="flex:1">Aviso: mañana puede haber un pseudobrote.</div>
+      <button class="enlace" style="color:inherit;text-decoration:underline" data-a="aviso-visto">Vale</button></div>` : ''}
+
+    <button data-a="ir" data-v="fatiga" style="background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:8px" aria-label="Fatiga prevista para mañana: ${p.fatiga} de 10, ${p.nivel}. Ver gráfica">
+      <div style="position:relative;width:196px;height:196px">
+        <svg width="196" height="196" viewBox="0 0 196 196" aria-hidden="true">
+          <circle cx="98" cy="98" r="86" fill="none" stroke="#26262B" stroke-width="22"/>
+          <circle cx="98" cy="98" r="86" fill="none" stroke="#BDB8F0" stroke-width="22" stroke-linecap="round" stroke-dasharray="${arco} 540" transform="rotate(-90 98 98)"/>
+        </svg>
+        <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center">
+          <div style="font-size:88px;font-weight:500;line-height:.95">${p.fatiga}</div><div class="suave" style="font-size:18px">de 10</div></div>
+      </div>
+      <div style="font-size:24px;font-weight:500">Mañana, fatiga ${p.nivel}</div>
+    </button>
+
+    ${hoy.sueno == null ? `<div class="oscura"><div style="font-weight:500">${ico('luna', 'var(--fatiga)', 26)} ¿Cómo has dormido esta noche?</div>
+      <div class="rejilla5">${botonesSueno}</div><div class="suave peq">1 es muy mal y 10 es muy bien.</div></div>` : ''}
+
+    <div><div class="eti">CAUSAS</div>
+      ${p.causas.length ? `<div class="rejilla2">${p.causas.map((x) => `<div class="causa">${ico(x.icono, 'var(--arena)')}<div>${x.texto}</div></div>`).join('')}</div>`
+        : '<div class="causa">Nada destacable para mañana</div>'}</div>
+
+    <div><div class="eti">CONSEJOS</div>
+      <div class="consejos">${p.consejos.map(([t, i]) => `<div>${ico(i, 'currentColor', 26)}<div>${t}</div></div>`).join('')}</div></div>
+
+    ${hoy.contestado ? '' : `<button class="btn" data-a="cuestionario">¿Cómo ha ido hoy?</button>`}
+
+    <div class="rejilla2">
+      <button class="casilla" data-a="ir" data-v="dinero">${ico('cartera', 'var(--verde)', 26)}
+        <div style="font-size:26px;font-weight:600;color:var(--verde)">${eur(c.bolsillo)}</div><div class="suave" style="font-size:16px">de tu bolsillo</div></button>
+      <button class="casilla" data-a="ir" data-v="dinero">${ico('reloj', 'var(--arena)', 26)}
+        <div style="font-size:26px;font-weight:600;color:var(--arena)">${c.pendientes.length ? c.masLarga + ' días' : 'Al día'}</div>
+        <div class="suave" style="font-size:16px">${c.pendientes.length ? 'esperando ayuda' : 'sin ayudas pendientes'}</div></button>
+    </div>
+  </div>${barraAbajo()}`;
+}
+
+function serie(n) {
+  const fs = Object.keys(D.dias).filter((f) => f <= HOY && diasEntre(f, HOY) < n && D.dias[f].fatiga != null).sort();
+  return fs.map((f) => ({ f, v: D.dias[f].fatiga, pseudo: D.dias[f].pseudo || 0 }));
+}
+
+function grafica() {
+  const p = predecir();
+  const pts = serie(E.rango);
+  const y = (v) => 200 - v * 18;
+  const paso = pts.length > 1 ? 286 / (pts.length - 1) : 0;
+  pts.forEach((q, i) => { q.x = 12 + i * paso; q.y = y(q.v); });
+  let d = '';
+  pts.forEach((q, i) => {
+    if (!i) { d += `M${q.x.toFixed(1)} ${q.y}`; return; }
+    const a = pts[i - 1], m = ((a.x + q.x) / 2).toFixed(1);
+    d += `C${m} ${a.y} ${m} ${q.y} ${q.x.toFixed(1)} ${q.y}`;
+  });
+  const ult = pts[pts.length - 1];
+  const ym = y(p.fatiga);
+  const marcas = pts.filter((q) => q.pseudo > 0);
+  const pocos = pts.length <= 20;
+  return `<div class="grafica">
+    <svg viewBox="0 0 342 236" role="img" aria-label="Línea de tu fatiga. Los puntos marcan los días con pseudobrote. Para mañana se prevé ${p.fatiga} de 10">
+      <g stroke="#2E2E34" stroke-width="2"><path d="M0 20H342M0 110H342M0 200H342"/></g>
+      <g fill="#BDBDC6" font-size="14" font-family="Outfit, sans-serif"><text x="342" y="14" text-anchor="end">10</text><text x="342" y="104" text-anchor="end">5</text></g>
+      <path d="${d}" fill="none" stroke="#BDB8F0" stroke-width="${pocos ? 5 : 3}" stroke-linecap="round" stroke-linejoin="round"/>
+      ${ult ? `<path d="M${ult.x.toFixed(1)} ${ult.y}C${((ult.x + 326) / 2).toFixed(1)} ${ult.y} ${((ult.x + 326) / 2).toFixed(1)} ${ym} 326 ${ym}" fill="none" stroke="#BDB8F0" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 11"/>` : ''}
+      ${marcas.map((q) => `<circle cx="${q.x.toFixed(1)}" cy="${q.y}" r="${pocos ? 12 : 9}" fill="#F0C8A0" stroke="#0B0B0C" stroke-width="4"/>`).join('')}
+      <circle cx="326" cy="${ym}" r="9" fill="#0B0B0C" stroke="#F5F3EE" stroke-width="3"/>
+      <g font-size="18" font-weight="600" font-family="Outfit, sans-serif" text-anchor="middle">
+        ${pocos ? marcas.map((q) => `<text x="${q.x.toFixed(1)}" y="${q.y - 22}" fill="#F0C8A0">${q.v}</text>`).join('') : ''}
+        <text x="326" y="${ym - 20}" fill="#F5F3EE">${p.fatiga}</text></g>
+      <g fill="#BDBDC6" font-size="15" font-family="Outfit, sans-serif">
+        <text x="2" y="226">${pts.length ? corto(pts[0].f) : ''}</text><text x="340" y="226" text-anchor="end">mañana</text></g>
+    </svg>
+    ${marcas.map((q) => `<button data-a="dia" data-f="${q.f}" style="left:${(q.x / 342 * 100).toFixed(2)}%;top:${(q.y / 236 * 100).toFixed(2)}%" aria-label="Ver el ${corto(q.f)}: ${NIVEL_PSEUDO[q.pseudo].toLowerCase()}"></button>`).join('')}
+  </div>`;
+}
+
+function filaDia(f) {
+  const x = D.dias[f];
+  const hubo = x.pseudo > 0;
+  return `<button class="registro" data-a="dia" data-f="${f}">
+    <div class="punto" style="${hubo ? 'background:var(--arena)' : 'border:2px solid #5C588A'}"></div>
+    <div style="flex:1"><div style="font-weight:500">${largo(f)}</div><div class="peq" style="color:${hubo ? 'var(--arena)' : 'var(--suave)'}">${NIVEL_PSEUDO[x.pseudo || 0]}</div></div>
+    <div style="font-size:32px;font-weight:600">${x.fatiga}</div></button>`;
+}
+
+function vFatiga() {
+  const rangos = [[14, '2 semanas'], [92, '3 meses'], [366, '1 año']];
+  const dias = Object.keys(D.dias).filter((f) => f <= HOY && D.dias[f].fatiga != null).sort().reverse();
+  const registrados = dias.length;
+  return `<div class="pantalla" style="gap:20px">
+    ${volver('inicio', 'Inicio')}
+    <h1>Fatiga y pseudobrotes</h1>
+    <div class="rejilla3">${rangos.map(([n, t]) => `<button class="btn ${E.rango === n ? 'claro' : ''}" style="min-height:52px;padding:0;font-size:17px" aria-pressed="${E.rango === n}" data-a="rango" data-n="${n}">${t}</button>`).join('')}</div>
+    <div>${grafica()}
+      <div style="display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px" class="peq">
+        <div style="display:flex;align-items:center;gap:8px"><div style="width:22px;height:5px;border-radius:3px;background:var(--fatiga)"></div>Fatiga</div>
+        <div style="display:flex;align-items:center;gap:8px"><div class="punto" style="background:var(--arena)"></div>Pseudobrote</div></div>
+      <div class="suave peq" style="margin-top:8px">Toca un punto para ver ese día.</div></div>
+
+    <div class="sep" style="display:flex;flex-direction:column;gap:14px"><h2>Lo que más te afecta</h2>
+      <div style="display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:8px 12px;align-items:center">
+        ${AFECTA.map(([t, i, pc, palabra], k) => `${ico(i, 'var(--arena)')}<div><div>${t}</div><div class="barra" style="margin-top:4px"><div style="width:${pc}%;background:var(--arena)"></div></div></div>
+          <div style="font-weight:600${k ? '' : ';color:var(--arena)'}">${palabra}</div>`).join('')}
+      </div>
+      <div class="suave peq">Aprendido de tus ${registrados} días de registros.</div></div>
+
+    <div class="sep" style="padding-top:0">${dias.slice(0, 8).map(filaDia).join('')}</div>
+    <button class="btn" data-a="ir" data-v="informe">Informe para la consulta</button>
+  </div>`;
+}
+
+function vDia() {
+  const f = E.dia, x = D.dias[f] || {};
+  const ayer = D.dias[mas(f, -1)] || {};
+  const cambio = x.tmax != null && ayer.tmax != null ? x.tmax - ayer.tmax : null;
+  const gastos = D.gastos.filter((g) => g.fecha === f);
+  const dato = (t, v, fuerte) => `<div style="padding:14px 0;border-bottom:2px solid var(--linea)"><div class="suave" style="font-size:16px">${t}</div>
+    <div style="font-size:22px;font-weight:500${fuerte ? ';color:var(--arena)' : ''}">${v}</div></div>`;
+  return `<div class="pantalla" style="gap:18px">
+    ${volver('fatiga', 'Fatiga')}
+    <div><div class="suave peq">${largo(f)}</div>
+      <h1 style="font-size:34px${x.pseudo ? ';color:var(--arena)' : ''}">${NIVEL_PSEUDO[x.pseudo || 0]}</h1></div>
+    <div style="display:flex;align-items:baseline;gap:12px"><div style="font-size:72px;font-weight:500;line-height:1;color:var(--fatiga)">${x.fatiga != null ? x.fatiga : '–'}</div><div>de fatiga, de 10</div></div>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;border-top:2px solid var(--linea)">
+      ${dato('Temperatura', x.tmax != null ? `${x.tmax} °C${cambio ? `, ${cambio > 0 ? '+' : ''}${cambio} °C` : ''}` : 'Sin dato', cambio >= 5 || x.tmax >= 32)}
+      ${dato('Calor que pasaste', x.calor != null ? NIVEL[x.calor] : 'Sin dato', x.calor >= 2)}
+      ${dato('Actividad', x.actividad != null ? ACTIVIDAD[x.actividad] : 'Sin dato', x.actividad === 3)}
+      ${dato('Sueño', x.sueno != null ? x.sueno + ' de 10' : 'Sin dato', x.sueno != null && x.sueno <= 4)}
+      ${dato('Estrés', x.estres != null ? NIVEL[x.estres] : 'Sin dato', x.estres >= 2)}
+      ${dato('Consejos', x.consejos == null ? 'No hubo' : x.consejos ? 'Seguidos' : 'No seguidos', x.consejos === false)}
+    </div>
+    ${x.nota ? `<div><div class="suave" style="font-size:16px;margin-bottom:4px">Tu nota de voz</div><div>«${esc(x.nota)}»</div></div>` : ''}
+    ${gastos.map((g) => `<div class="fila" style="min-height:56px;border-top:2px solid var(--linea)"><span class="suave">Gasto: ${esc(g.concepto)}</span><span style="font-size:22px;font-weight:600">${eur(g.importe)}</span></div>`).join('')}
+  </div>`;
+}
+
+function vDinero() {
+  const c = cuentas();
+  const pcAyudas = c.gastado ? Math.round(100 * c.ayudas / c.gastado) : 0;
+  const deCada10 = c.gastado ? Math.round(10 * c.enEspera / c.gastado) : 0;
+  const maxCat = Math.max(1, ...Object.values(c.porCat));
+  const iconos = { terapias: 'pulso', material: 'caja', desplazamientos: 'coche', cuidados: 'corazon' };
+  const ultimos = [...D.gastos].sort((a, b) => (a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : b.id - a.id)).slice(0, 4);
+
+  const ayuda = (a) => {
+    if (a.estado === 'pendiente') {
+      const dias = diasEntre(a.pedida, HOY);
+      const tope = Math.max(dias, 180);
+      const formulario = E.recibiendo === a.id ? `<div class="oscura" style="margin-top:12px">
+          <label class="campo" style="background:var(--fondo)"><span class="suave" style="font-size:16px">¿Cuánto te ha llegado? (€)</span><input id="recibida-cuantia" inputmode="decimal" value="${a.cuantia}"></label>
+          <button class="btn claro" data-a="confirmar-recibida" data-id="${a.id}">Guardar</button></div>`
+        : `<div style="display:flex;gap:8px;margin-top:12px"><button class="btn claro" style="flex:1" data-a="recibir" data-id="${a.id}">Ya la he recibido</button>
+          <button class="btn" data-a="denegar" data-id="${a.id}">Denegada</button></div>`;
+      return `<div><div class="fila"><div>${esc(a.concepto)}</div><div style="font-weight:600">${eur(a.cuantia)}${a.tipo === 'mensual' ? ' al mes' : ''}</div></div>
+        <div style="font-size:30px;font-weight:600;line-height:1.2;color:var(--arena)">${dias} días esperando</div>
+        <div style="position:relative;height:16px;border-radius:8px;background:var(--arena);margin-top:10px" role="img" aria-label="${dias} días de espera; el plazo legal es de 180">
+          <div style="width:${Math.round(100 * Math.min(dias, 180) / tope)}%;height:16px;border-radius:8px 0 0 8px;background:#5C588A"></div>
+          <div style="position:absolute;left:${Math.round(100 * 180 / tope)}%;top:-5px;width:4px;height:26px;border-radius:2px;background:var(--texto)"></div></div>
+        <div class="suave peq" style="margin-top:8px">La marca es el plazo legal: 180 días.</div>${formulario}</div>`;
+    }
+    const texto = a.estado === 'recibida' ? `Pediste ${eur(a.cuantia)}. Llegó en ${diasEntre(a.pedida, a.recibidaFecha)} días.` : 'Denegada';
+    return `<div class="fila" style="min-height:68px;border-top:2px solid var(--linea)"><div><div style="font-weight:500">${esc(a.concepto)}</div><div class="suave peq">${texto}</div></div>
+      <div style="font-size:24px;font-weight:600;white-space:nowrap;color:var(--verde)">${a.estado === 'recibida' ? eur(a.recibidaCuantia) : ''}</div></div>`;
+  };
+
+  return `<div class="pantalla" style="gap:22px">
+    ${volver('inicio', 'Inicio')}
+    <div><div class="suave">De tu bolsillo este año</div>
+      <h1 style="font-size:64px;line-height:1.1;color:var(--verde)">${eur(c.bolsillo)}</h1>
+      <div style="display:flex;gap:4px;height:28px;border-radius:10px;overflow:hidden;margin-top:12px" role="img" aria-label="De ${eur(c.gastado)} gastados, las ayudas cubrieron ${eur(c.ayudas)}">
+        ${pcAyudas ? `<div style="width:${pcAyudas}%;background:var(--azul)"></div>` : ''}<div style="flex:1;background:var(--verde)"></div></div>
+      <div class="fila" style="margin-top:8px;align-items:flex-start">
+        <div><div class="suave peq" style="display:flex;align-items:center;gap:8px"><div style="width:16px;height:16px;border-radius:4px;background:var(--azul)"></div>Ayudas</div><div style="font-size:22px;font-weight:600;color:var(--azul)">${eur(c.ayudas)}</div></div>
+        <div style="text-align:right"><div class="suave peq" style="display:flex;align-items:center;justify-content:flex-end;gap:8px"><div style="width:16px;height:16px;border-radius:4px;background:var(--verde)"></div>Tú</div><div style="font-size:22px;font-weight:600;color:var(--verde)">${eur(c.bolsillo)}</div></div></div>
+      ${c.enEspera ? `<div class="rojo" style="margin-top:16px"><div style="display:flex;align-items:center;gap:12px">${ico('reloj', 'currentColor', 42, 2.4)}<div style="font-size:46px;font-weight:600;line-height:1">${eur(c.enEspera)}</div></div>
+        <div style="font-size:20px;font-weight:600;line-height:1.2;margin-top:8px">gastados mientras esperabas una ayuda</div>
+        <div class="barra" style="background:#B84545;margin-top:12px"><div style="width:${deCada10 * 10}%;background:var(--fondo)"></div></div>
+        <div class="peq" style="font-weight:500;margin-top:6px">${deCada10} de cada 10 € que has gastado</div></div>` : ''}
+    </div>
+
+    <div class="sep" style="display:flex;flex-direction:column;gap:16px"><h2>En qué se ha ido</h2>
+      ${Object.keys(CATEGORIAS).map((k) => `<div style="display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center">
+        <div style="width:44px;height:44px;border-radius:22px;background:var(--casilla);display:flex;align-items:center;justify-content:center">${ico(iconos[k], 'var(--fatiga)', 26)}</div>
+        <div><div class="fila"><div>${CATEGORIAS[k]}</div><div style="font-weight:600">${eur(c.porCat[k])}</div></div>
+          <div class="barra" style="margin-top:4px"><div style="width:${Math.round(100 * c.porCat[k] / maxCat)}%;background:var(--fatiga)"></div></div></div></div>`).join('')}
+    </div>
+
+    <div class="sep"><h2 style="margin-bottom:4px">Últimos gastos</h2>
+      ${ultimos.map((g) => `<div class="fila" style="min-height:68px;border-bottom:2px solid var(--linea)"><div><div style="font-weight:500">${esc(g.concepto)}</div>
+        <div class="suave peq">${corto(g.fecha)} · ${CATEGORIAS[g.cat]}${g.tique ? ' · con tique' : ''}</div></div><div style="font-size:24px;font-weight:600;white-space:nowrap">${eur(g.importe)}</div></div>`).join('')}
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:16px"><h2>Ayudas</h2>
+      ${D.ayudas.map(ayuda).join('')}
+      <button class="btn" data-a="ir" data-v="ayuda">Añadir una ayuda</button></div>
+  </div>${barraAbajo()}`;
+}
+
+function vGasto() {
+  const g = E.gasto;
+  return `<div class="pantalla" style="gap:18px">
+    <div class="fila"><h1 style="font-size:24px">Nuevo gasto</h1><button class="enlace" data-a="ir" data-v="inicio">Cancelar</button></div>
+    <div class="importe"><label for="g-importe" style="position:absolute;left:-9999px">Importe en euros</label>
+      <input id="g-importe" inputmode="decimal" placeholder="0" value="${g.importe || ''}"><span class="suave" style="font-size:44px">€</span></div>
+    <label class="campo"><span class="suave" style="font-size:16px">Concepto</span><input id="g-concepto" placeholder="Qué has pagado" value="${esc(g.concepto || '')}"></label>
+    <div><div class="suave" style="font-size:16px;margin-bottom:8px">Categoría</div>
+      <div class="rejilla2">${Object.keys(CATEGORIAS).map((k) => `<button class="btn ${g.cat === k ? 'activo' : ''}" aria-pressed="${g.cat === k}" data-a="cat" data-c="${k}">${CATEGORIAS[k]}</button>`).join('')}</div></div>
+    <div class="rejilla2">
+      <label class="campo" style="padding:8px 16px"><span class="suave" style="font-size:16px">Fecha</span><input id="g-fecha" type="date" style="font-size:19px" value="${g.fecha}" max="${HOY}"></label>
+      <label class="btn" style="border-style:dashed;cursor:pointer">${ico(g.tique ? 'ok' : 'camara', 'currentColor', 24)}${g.tique ? 'Tique añadido' : 'Foto del tique'}
+        <input id="g-foto" type="file" accept="image/*" capture="environment" style="display:none"></label>
+    </div>
+    <div class="suave peq" style="text-align:center">O dilo: «Fisioterapia, 45 euros»</div>
+  </div>
+  <div class="abajo"><button class="btn claro grande" data-a="guardar-gasto">Guardar</button>
+    <button class="redondo" data-a="voz" aria-label="Dictar el gasto">${ico('micro', 'currentColor', 30)}</button></div>`;
+}
+
+function vAyuda() {
+  return `<div class="pantalla" style="gap:18px">
+    <div class="fila"><h1 style="font-size:24px">Nueva ayuda</h1><button class="enlace" data-a="ir" data-v="dinero">Cancelar</button></div>
+    <label class="campo"><span class="suave" style="font-size:16px">Qué ayuda has pedido</span><input id="a-concepto" placeholder="Por ejemplo, teleasistencia"></label>
+    <label class="campo"><span class="suave" style="font-size:16px">Cuantía a la que optas (€)</span><input id="a-cuantia" inputmode="decimal" placeholder="0"></label>
+    <label class="campo"><span class="suave" style="font-size:16px">Cómo se cobra</span><select id="a-tipo"><option value="unico">Un solo pago</option><option value="mensual">Cada mes</option></select></label>
+    <label class="campo"><span class="suave" style="font-size:16px">Cuándo la pediste</span><input id="a-fecha" type="date" value="${HOY}" max="${HOY}"></label>
+  </div>
+  <div class="abajo"><button class="btn claro grande" data-a="guardar-ayuda">Guardar</button></div>`;
+}
+
+const PASOS = [
+  { clave: 'fatiga', pregunta: '¿Cuánta fatiga has tenido hoy?', ayuda: '0 es nada y 10 es la máxima.' },
+  { clave: 'pseudo', pregunta: '¿Has tenido un pseudobrote hoy?', ayuda: '' },
+  { clave: 'estres', pregunta: '¿Cuánto estrés has tenido?', ayuda: '' },
+  { clave: 'calor', pregunta: '¿Has pasado calor hoy?', ayuda: 'Cuenta el sol, la cocina o una ducha muy caliente.' },
+  { clave: 'actividad', pregunta: '¿Cuánta actividad física has hecho?', ayuda: '' },
+  { clave: 'otros', pregunta: 'Para terminar', ayuda: 'Marca lo que haya pasado hoy.' },
+];
+
+function vCuestionario() {
+  const q = E.q, paso = PASOS[q.paso], r = q.r;
+  const opciones = (clave, lista, clase = '') => lista.map((t, i) => `<button class="btn ${clase} ${r[clave] === i ? 'activo' : ''}" aria-pressed="${r[clave] === i}" data-a="resp" data-k="${clave}" data-n="${i}">${t}</button>`).join('');
+  let cuerpo = '';
+  if (paso.clave === 'fatiga') {
+    cuerpo = `<div class="rejilla4">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => `<button class="btn ${r.fatiga === n ? 'activo' : ''}" style="padding:0;font-size:22px" aria-pressed="${r.fatiga === n}" data-a="resp" data-k="fatiga" data-n="${n}">${n}</button>`).join('')}</div>`;
+  } else if (paso.clave === 'pseudo') {
+    cuerpo = `<div class="rejilla2"><button class="btn ${r.pseudo > 0 ? 'activo' : ''}" style="font-size:22px" aria-pressed="${r.pseudo > 0}" data-a="resp" data-k="pseudo" data-n="${r.pseudo > 0 ? r.pseudo : 1}">Sí</button>
+      <button class="btn ${r.pseudo === 0 ? 'activo' : ''}" style="font-size:22px" aria-pressed="${r.pseudo === 0}" data-a="resp" data-k="pseudo" data-n="0">No</button></div>
+      ${r.pseudo > 0 ? `<div><div class="suave peq" style="margin-bottom:6px">¿Cómo de fuerte?</div><div class="rejilla3">
+        ${['Leve', 'Moderado', 'Grave'].map((t, i) => `<button class="btn arena ${r.pseudo === i + 1 ? 'activo' : ''}" style="padding:0" aria-pressed="${r.pseudo === i + 1}" data-a="resp" data-k="pseudo" data-n="${i + 1}">${t}</button>`).join('')}</div>
+        <div class="suave peq" style="margin-top:8px">${['Leve: lo he notado, pero he hecho vida normal.', 'Moderado: he tenido que dejar o adaptar cosas.', 'Grave: no he podido hacer vida normal.'][r.pseudo - 1]}</div></div>` : ''}`;
+  } else if (paso.clave === 'estres' || paso.clave === 'calor') {
+    cuerpo = `<div class="rejilla2">${opciones(paso.clave, NIVEL)}</div>`;
+  } else if (paso.clave === 'actividad') {
+    cuerpo = `<div class="rejilla2">${opciones('actividad', ACTIVIDAD)}</div>`;
+  } else {
+    const inter = (k, t) => `<button class="interruptor" aria-pressed="${!!r[k]}" data-a="alterna" data-k="${k}">${t}<i></i></button>`;
+    cuerpo = `<div style="display:flex;flex-direction:column;gap:8px">${inter('fiebre', 'Fiebre o infección')}${inter('consejos', 'He seguido los consejos')}
+      ${inter('alcohol', 'Alcohol')}${inter('cafe', 'Café por la tarde')}${inter('cena', 'Cena tardía o copiosa')}${inter('salta', 'Me he saltado una comida')}</div>`;
+  }
+  const ultimo = q.paso === PASOS.length - 1;
+  return `<div class="pantalla" style="gap:16px">
+    <div class="fila"><div class="suave peq">${q.paso + 1} de ${PASOS.length}</div><button class="enlace" data-a="ir" data-v="inicio">Salir</button></div>
+    <div class="barra" style="height:6px" role="img" aria-label="Pregunta ${q.paso + 1} de ${PASOS.length}"><div style="width:${Math.round(100 * (q.paso + 1) / PASOS.length)}%;background:var(--fatiga)"></div></div>
+    <h1 style="font-size:32px;margin-top:8px">${paso.pregunta}</h1>
+    ${paso.ayuda ? `<div class="suave peq">${paso.ayuda}</div>` : ''}
+    ${q.oido ? `<div class="oscura" style="gap:4px"><div class="suave" style="font-size:16px">Has dicho</div><div style="font-size:22px">«${esc(q.oido)}»</div><div class="suave peq">${q.entendido ? 'He entendido: ' + q.entendido + '. Si no es así, tócalo.' : 'No lo he entendido. Tócalo, por favor.'}</div></div>` : ''}
+    ${cuerpo}
+    <div style="flex:1"></div>
+    <div class="fila sep" style="padding-top:14px"><div class="suave peq">¿Hoy no puedes?</div>
+      <div style="display:flex;gap:8px"><button class="btn" style="min-height:48px;padding:0 16px;font-size:17px" data-a="rapida" data-n="0">Hoy bien</button>
+        <button class="btn" style="min-height:48px;padding:0 16px;font-size:17px" data-a="rapida" data-n="1">Hoy mal</button></div></div>
+  </div>
+  <div class="abajo">${q.paso ? `<button class="redondo" data-a="paso" data-n="-1" aria-label="Pregunta anterior">${ico('atras', 'currentColor', 28, 2.4)}</button>` : ''}
+    <button class="btn claro grande" data-a="${ultimo ? 'terminar' : 'paso'}" data-n="1">${ultimo ? 'Terminar' : 'Siguiente'}</button>
+    <button class="redondo" data-a="voz" aria-label="Contestar hablando">${ico('micro', 'currentColor', 30)}</button></div>`;
+}
+
+function vInforme() {
+  const dias = Object.keys(D.dias).filter((f) => f <= HOY && diasEntre(f, HOY) < 30 && D.dias[f].fatiga != null).sort();
+  const media = dias.length ? dias.reduce((a, f) => a + D.dias[f].fatiga, 0) / dias.length : 0;
+  const brotes = dias.filter((f) => D.dias[f].pseudo > 0);
+  const c = cuentas();
+  return `<div class="pantalla" style="gap:18px">
+    <div class="no-imprimir">${volver('fatiga', 'Fatiga')}</div>
+    <div><div class="suave peq">Informe para la consulta · ${corto(mas(HOY, -29))} a ${corto(HOY)}</div><h1>${esc(D.nombre)}</h1></div>
+    <div class="rejilla2">
+      <div class="casilla"><div class="suave" style="font-size:16px">Fatiga media</div><div style="font-size:36px;font-weight:600;color:var(--fatiga)">${media.toFixed(1).replace('.', ',')}</div></div>
+      <div class="casilla"><div class="suave" style="font-size:16px">Pseudobrotes</div><div style="font-size:36px;font-weight:600;color:var(--arena)">${brotes.length}</div></div>
+      <div class="casilla"><div class="suave" style="font-size:16px">Días registrados</div><div style="font-size:36px;font-weight:600">${dias.length} de 30</div></div>
+      <div class="casilla"><div class="suave" style="font-size:16px">Gasto del año</div><div style="font-size:36px;font-weight:600;color:var(--verde)">${eur(c.gastado)}</div></div>
+    </div>
+    <div class="sep"><h2 style="margin-bottom:8px">Días con pseudobrote</h2>
+      ${brotes.length ? brotes.map((f) => `<div class="fila" style="min-height:52px;border-bottom:2px solid var(--linea)"><div>${largo(f)}</div><div style="font-weight:600;color:var(--arena)">${NIVEL_PSEUDO[D.dias[f].pseudo].replace('Pseudobrote ', '')}, ${D.dias[f].tmax} °C</div></div>`).join('') : '<div class="suave">Ninguno en este periodo.</div>'}</div>
+    <div class="sep"><h2 style="margin-bottom:8px">Desencadenantes probables</h2>
+      ${AFECTA.map(([t, , , palabra]) => `<div class="fila" style="min-height:44px"><div>${t}</div><div style="font-weight:600">${palabra}</div></div>`).join('')}
+      <div class="suave peq" style="margin-top:8px">Son asociaciones observadas en los registros, no un diagnóstico.</div></div>
+    <button class="btn claro no-imprimir" data-a="imprimir">Imprimir o guardar en PDF</button>
+  </div>`;
+}
+
+function vAjustes() {
+  const inter = (k, t, bloqueado) => `<button class="interruptor" aria-pressed="${!!D.ajustes[k]}" ${bloqueado ? 'disabled' : `data-a="ajuste" data-k="${k}"`}>${t}<i></i></button>`;
+  return `<div class="pantalla" style="gap:18px">
+    ${volver('inicio', 'Inicio')}
+    <h1>Tus datos</h1>
+    <div class="suave">Tú decides para qué se usan. Puedes cambiarlo cuando quieras.</div>
+    ${inter('predicciones', 'Usar mis datos para mis predicciones', true)}
+    <div class="suave peq">Necesario para que la app funcione.</div>
+    ${inter('investigacion', 'Compartirlos sin mi nombre para investigación')}
+    <div class="suave peq">Opcional. Ayuda a encontrar patrones comunes entre personas con EM.</div>
+    <div class="sep" style="display:flex;flex-direction:column;gap:12px">
+      <button class="btn" data-a="exportar">Descargar mis datos</button>
+      <button class="btn" data-a="reiniciar">Volver a los datos de ejemplo</button></div>
+    <div class="suave peq">Esta versión guarda todo solo en este dispositivo.</div>
+  </div>`;
+}
+
+const VISTAS = { inicio: vInicio, fatiga: vFatiga, dia: vDia, dinero: vDinero, gasto: vGasto, ayuda: vAyuda, cuestionario: vCuestionario, informe: vInforme, ajustes: vAjustes };
+function pinta() { document.getElementById('app').innerHTML = VISTAS[E.vista](); }
+
+// ---------------------------------------------------------------------------
+// Voz. Es determinista: reglas fijas, sin IA. Siempre se enseña lo entendido.
+// ---------------------------------------------------------------------------
+const NUMEROS = { cero: 0, un: 1, uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10 };
+const limpia = (t) => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[.,;!?¿¡«»"]/g, ' ').replace(/\s+/g, ' ').trim();
+function numeroDe(t) {
+  const m = t.match(/\d+(?:[.,]\d+)?/);
+  if (m) return parseFloat(m[0].replace(',', '.'));
+  const dichos = limpia(t).split(' ').filter((p) => p in NUMEROS);
+  // «un siete» es siete: «un» y «una» solo cuentan si no hay otro número
+  const claros = dichos.filter((p) => p !== 'un' && p !== 'una');
+  const elegido = claros.length ? claros[0] : dichos[0];
+  return elegido != null ? NUMEROS[elegido] : null;
+}
+function nivelDe(t) {
+  const s = limpia(t);
+  if (/\b(grave|alto|alta|mucho|mucha|fuerte|intens\w*|muchisim\w*)\b/.test(s)) return 3;
+  if (/\b(moderad\w*|bastante|regular|medi[oa]|normal)\b/.test(s)) return 2;
+  if (/\b(leve|poc[oa]|floj\w*|liger\w*|algo|suave)\b/.test(s)) return 1;
+  if (/\b(nada|ningun\w*|no|cero)\b/.test(s)) return 0;
+  return null;
+}
+function siNoDe(t) {
+  const s = limpia(t);
+  if (/\b(si|claro|vale|afirmativo)\b/.test(s)) return true;
+  if (/\b(no|nada|ningun\w*|tampoco)\b/.test(s)) return false;
+  return null;
+}
+function gastoDe(t) {
+  const s = limpia(t);
+  const importe = numeroDe(t.replace(/(\d),(\d)/, '$1.$2'));
+  let cat = null;
+  if (/fisio|terapia|psicolog|logoped|rehabilit|masaj/.test(s)) cat = 'terapias';
+  else if (/taxi|bus|tren|metro|gasolina|parking|transporte|ambulancia|viaje/.test(s)) cat = 'desplazamientos';
+  else if (/cuidad|canguro|asistent|acompan/.test(s)) cat = 'cuidados';
+  else if (/silla|baston|chaleco|rampa|barra|material|farmacia|medic|andador|ortoped|plantilla/.test(s)) cat = 'material';
+  let concepto = t.replace(/\d+(?:[.,]\d+)?/g, '').replace(/\b(euros?|€|he gastado|he pagado|gastado|pagado|apunta|un gasto de|en|de|por|un|una|el|la|los|las)\b/gi, ' ').replace(/[.,;]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (concepto) concepto = concepto[0].toUpperCase() + concepto.slice(1);
+  return { importe, cat, concepto };
+}
+
+function interpreta(texto) {
+  const s = limpia(texto);
+  if (E.vista === 'cuestionario') {
+    const q = E.q, clave = PASOS[q.paso].clave;
+    q.oido = texto; q.entendido = '';
+    if (clave === 'fatiga') { const n = numeroDe(texto); if (n != null && n >= 0 && n <= 10) { q.r.fatiga = Math.round(n); q.entendido = String(q.r.fatiga); } }
+    else if (clave === 'pseudo') {
+      const sn = siNoDe(texto), niv = nivelDe(texto);
+      if (sn === false && !/\bsi\b/.test(s)) { q.r.pseudo = 0; q.entendido = 'no'; }
+      else if (sn === true || (niv != null && niv > 0)) { q.r.pseudo = niv && niv > 0 ? niv : 1; q.entendido = 'sí, ' + ['leve', 'moderado', 'grave'][q.r.pseudo - 1]; }
+    } else if (clave === 'estres' || clave === 'calor') { const niv = nivelDe(texto); if (niv != null) { q.r[clave] = niv; q.entendido = NIVEL[niv].toLowerCase(); } }
+    else if (clave === 'actividad') {
+      let a = null;
+      if (/intens|mucho|mucha|fuerte/.test(s)) a = 3; else if (/moderad|bastante|normal/.test(s)) a = 2; else if (/liger|poc[oa]|pase|andar|caminar/.test(s)) a = 1; else if (/nada|ningun|no/.test(s)) a = 0;
+      if (a != null) { q.r.actividad = a; q.entendido = ACTIVIDAD[a].toLowerCase(); }
+    } else {
+      const hechos = [];
+      [['fiebre', /fiebre|infeccion/], ['alcohol', /alcohol|vino|cerveza|copa/], ['cafe', /cafe/], ['cena', /cena/], ['salta', /saltad|saltar|no he comido/], ['consejos', /consejo/]]
+        .forEach(([k, re]) => { if (re.test(s)) { q.r[k] = !/\bno\b/.test(s) || k === 'salta'; hechos.push(k); } });
+      const nombres = { fiebre: 'fiebre', alcohol: 'alcohol', cafe: 'café por la tarde', cena: 'cena tardía', salta: 'comida saltada', consejos: 'consejos seguidos' };
+      q.entendido = hechos.map((k) => nombres[k]).join(', ');
+    }
+    return pinta();
+  }
+  if (/\bhoy (he estado |estoy |ha ido )?(bien|mal)\b/.test(s)) return respuestaRapida(/mal/.test(s) ? 1 : 0);
+  const g = gastoDe(texto);
+  if (E.vista === 'gasto' || (g.importe != null && /euro|€|gast|pag/.test(s))) {
+    E.gasto = Object.assign(E.gasto || { fecha: HOY, cat: 'terapias' }, { importe: g.importe != null ? g.importe : (E.gasto || {}).importe, concepto: g.concepto || (E.gasto || {}).concepto });
+    if (g.cat) E.gasto.cat = g.cat;
+    ir('gasto');
+    return avisa('He entendido: ' + (g.concepto || 'gasto') + (g.importe != null ? ', ' + eur(g.importe) : ''));
+  }
+  if (/cuestionario|como ha ido|contar el dia/.test(s)) return abreCuestionario();
+  D.dias[HOY] = Object.assign(D.dias[HOY] || {}, { nota: texto });
+  guardar();
+  avisa('Nota de hoy guardada');
+}
+
+let reconocedor = null;
+function hoja(html) { document.getElementById('hoja-dentro').innerHTML = html; document.getElementById('hoja').classList.add('visible'); }
+function cierraHoja() { document.getElementById('hoja').classList.remove('visible'); if (reconocedor) { try { reconocedor.abort(); } catch (e) { /* ya parado */ } reconocedor = null; } }
+function hojaEscrita(motivo) {
+  hoja(`<h2>${motivo}</h2><div class="suave peq">Escribe lo que dirías y lo interpreto igual.</div>
+    <input id="voz-texto" placeholder="Por ejemplo: taxi, 18 euros" autocomplete="off">
+    <div style="display:flex;gap:8px"><button class="btn" style="flex:1" data-a="cierra-hoja">Cancelar</button><button class="btn claro" style="flex:1" data-a="voz-escrita">Entendido</button></div>`);
+  setTimeout(() => { const i = document.getElementById('voz-texto'); if (i) i.focus(); }, 50);
+}
+function escucha() {
+  const R = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!R) return hojaEscrita('Este navegador no tiene voz');
+  hoja(`<h2>Te escucho</h2><div class="ondas" aria-hidden="true">${Array.from({ length: 12 }, (_, i) => `<span style="animation-delay:${(i * 0.08).toFixed(2)}s"></span>`).join('')}</div>
+    <div style="display:flex;gap:8px"><button class="btn" style="flex:1" data-a="cierra-hoja">Cancelar</button><button class="btn" style="flex:1" data-a="voz-teclado">Escribirlo</button></div>`);
+  const r = new R();
+  reconocedor = r;
+  r.lang = 'es-ES'; r.interimResults = false; r.maxAlternatives = 1;
+  r.onresult = (ev) => { const t = ev.results[0][0].transcript; reconocedor = null; cierraHoja(); interpreta(t); };
+  r.onerror = () => { if (reconocedor === r) { reconocedor = null; hojaEscrita('No te he oído bien'); } };
+  r.onend = () => { if (reconocedor === r) { reconocedor = null; hojaEscrita('No te he oído bien'); } };
+  try { r.start(); } catch (e) { reconocedor = null; hojaEscrita('No he podido usar el micrófono'); }
+}
+
+// ---------------------------------------------------------------------------
+// Acciones
+// ---------------------------------------------------------------------------
+function abreCuestionario() {
+  const h = D.dias[HOY] || {};
+  ir('cuestionario', { q: { paso: 0, oido: '', entendido: '', r: { fatiga: h.fatiga, pseudo: h.pseudo, estres: h.estres, calor: h.calor, actividad: h.actividad } } });
+}
+function respuestaRapida(mal) {
+  D.dias[HOY] = Object.assign(D.dias[HOY] || {}, { contestado: true, rapida: true, pseudo: mal ? 1 : 0 });
+  D.avisoVisto = false;
+  guardar();
+  ir('inicio');
+  avisa(mal ? 'Apuntado: hoy mal. Descansa.' : 'Apuntado: hoy bien.');
+}
+
+const ACCIONES = {
+  ir: (d) => ir(d.v),
+  rango: (d) => { E.rango = +d.n; pinta(); },
+  dia: (d) => ir('dia', { dia: d.f }),
+  'aviso-visto': () => { D.avisoVisto = true; guardar(); pinta(); },
+  sueno: (d) => { D.dias[HOY] = Object.assign(D.dias[HOY] || {}, { sueno: +d.n }); D.avisoVisto = false; guardar(); pinta(); avisa('Gracias. He actualizado la previsión.'); },
+  cuestionario: abreCuestionario,
+  resp: (d) => { E.q.r[d.k] = +d.n; E.q.oido = ''; pinta(); },
+  alterna: (d) => { E.q.r[d.k] = !E.q.r[d.k]; pinta(); },
+  paso: (d) => { E.q.paso = limita(E.q.paso + (+d.n), 0, PASOS.length - 1); E.q.oido = ''; pinta(); window.scrollTo(0, 0); },
+  rapida: (d) => respuestaRapida(+d.n),
+  terminar: () => {
+    const r = E.q.r;
+    D.dias[HOY] = Object.assign(D.dias[HOY] || {}, {
+      contestado: true, fatiga: r.fatiga != null ? r.fatiga : Math.round(mediaFatiga()), pseudo: r.pseudo || 0, estres: r.estres != null ? r.estres : 1,
+      calor: r.calor || 0, actividad: r.actividad != null ? r.actividad : 1, fiebre: !!r.fiebre, consejos: !!r.consejos,
+      alcohol: !!r.alcohol, cafe: !!r.cafe, cena: !!r.cena, salta: !!r.salta,
+    });
+    D.avisoVisto = false;
+    guardar();
+    ir('inicio');
+    avisa('Guardado. Esta es tu previsión para mañana.');
+  },
+  'nuevo-gasto': () => ir('gasto', { gasto: { fecha: HOY, cat: 'terapias', importe: '', concepto: '', tique: false } }),
+  cat: (d) => { leeGasto(); E.gasto.cat = d.c; pinta(); },
+  'guardar-gasto': () => {
+    leeGasto();
+    const g = E.gasto, importe = parseFloat(String(g.importe).replace(',', '.'));
+    if (!importe || importe <= 0) return avisa('Falta el importe');
+    D.gastos.push({ id: Date.now(), fecha: g.fecha || HOY, concepto: g.concepto || CATEGORIAS[g.cat], importe, cat: g.cat, tique: !!g.tique });
+    guardar();
+    ir('dinero');
+    avisa('Gasto guardado: ' + eur(importe));
+  },
+  'guardar-ayuda': () => {
+    const concepto = document.getElementById('a-concepto').value.trim();
+    const cuantia = parseFloat(document.getElementById('a-cuantia').value.replace(',', '.'));
+    if (!concepto) return avisa('Falta el nombre de la ayuda');
+    D.ayudas.unshift({ id: Date.now(), concepto, cuantia: cuantia || 0, tipo: document.getElementById('a-tipo').value, pedida: document.getElementById('a-fecha').value || HOY, estado: 'pendiente' });
+    guardar();
+    ir('dinero');
+    avisa('Ayuda apuntada');
+  },
+  recibir: (d) => { E.recibiendo = +d.id; pinta(); },
+  'confirmar-recibida': (d) => {
+    const a = D.ayudas.find((x) => x.id === +d.id);
+    const cuantia = parseFloat(document.getElementById('recibida-cuantia').value.replace(',', '.'));
+    Object.assign(a, { estado: 'recibida', recibidaFecha: HOY, recibidaCuantia: cuantia || 0 });
+    E.recibiendo = null;
+    guardar();
+    pinta();
+    avisa('Ayuda recibida: ' + eur(a.recibidaCuantia));
+  },
+  denegar: (d) => { D.ayudas.find((x) => x.id === +d.id).estado = 'denegada'; guardar(); pinta(); avisa('Marcada como denegada'); },
+  ajuste: (d) => { D.ajustes[d.k] = !D.ajustes[d.k]; guardar(); pinta(); },
+  exportar: () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(D, null, 1)], { type: 'application/json' }));
+    a.download = 'mis-datos.json';
+    a.click();
+  },
+  reiniciar: () => { D = datosIniciales(); guardar(); ir('inicio'); avisa('Datos de ejemplo restaurados'); },
+  imprimir: () => window.print(),
+  voz: escucha,
+  'voz-teclado': () => { if (reconocedor) { try { reconocedor.abort(); } catch (e) { /* ya parado */ } reconocedor = null; } hojaEscrita('Escríbelo'); },
+  'voz-escrita': () => { const t = document.getElementById('voz-texto').value.trim(); cierraHoja(); if (t) interpreta(t); },
+  'cierra-hoja': cierraHoja,
+};
+
+function leeGasto() {
+  const v = (id) => { const el = document.getElementById(id); return el ? el.value : undefined; };
+  if (E.vista !== 'gasto') return;
+  E.gasto.importe = v('g-importe'); E.gasto.concepto = v('g-concepto'); E.gasto.fecha = v('g-fecha') || HOY;
+}
+
+document.addEventListener('click', (ev) => {
+  const el = ev.target.closest('[data-a]');
+  if (!el) return;
+  const accion = ACCIONES[el.dataset.a];
+  if (accion) accion(el.dataset);
+});
+document.addEventListener('change', (ev) => {
+  if (ev.target.id === 'g-foto' && ev.target.files.length) { leeGasto(); E.gasto.tique = true; pinta(); avisa('Tique añadido'); }
+});
+document.addEventListener('keydown', (ev) => {
+  if (ev.key === 'Enter' && ev.target.id === 'voz-texto') ACCIONES['voz-escrita']();
+  if (ev.key === 'Escape') cierraHoja();
+});
+
+pinta();
+</script>
+</body>
+</html>
