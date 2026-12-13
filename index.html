@@ -75,27 +75,33 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .ondas span { width: 5px; border-radius: 3px; background: var(--fatiga); animation: onda 1s ease-in-out infinite; }
 @keyframes onda { 0%, 100% { height: 10px; } 50% { height: 44px; } }
 @media (prefers-reduced-motion: reduce) { .ondas span { animation: none; height: 24px; } }
-/* En pantallas grandes la app se enseña dentro de un móvil, sobre un fondo claro */
-@media screen and (min-width: 600px) and (min-height: 620px) {
+/* En pantallas grandes la app se enseña dentro de un móvil de proporciones reales (390 x 844),
+   sobre un fondo claro. Si la ventana es baja, el móvil entero se reduce: nunca se deforma. */
+@media screen and (min-width: 600px) and (min-height: 420px) {
   html, body { background: #E4E1F0; }
-  body { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 0; }
-  #marco { width: 414px; max-width: none; height: min(880px, calc(100vh - 48px)); min-height: 0; margin: 0; border: 12px solid #17171A; border-radius: 56px; overflow: hidden; transform: translateZ(0);
-    box-shadow: 0 0 0 2px #4A4A52, 0 40px 90px rgba(40, 36, 80, .35), 0 12px 30px rgba(40, 36, 80, .25); }
-  #marco::before { content: ''; position: absolute; top: 10px; left: 50%; transform: translateX(-50%); width: 112px; height: 28px; border-radius: 14px; background: #000; z-index: 9; pointer-events: none; }
+  body { min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+  #movil { position: relative; flex-shrink: 0; }
+  #movil::before, #movil::after { content: ''; position: absolute; width: 5px; border-radius: 3px; background: #2A2A30; }
+  #movil::before { left: -4px; top: 170px; height: 34px; box-shadow: 0 62px 0 #2A2A30, 0 130px 0 #2A2A30; }
+  #movil::after { right: -4px; top: 236px; height: 96px; }
+  #marco { width: 414px; height: 868px; max-width: none; min-height: 0; margin: 0; border: 12px solid #101013; border-radius: 60px; overflow: hidden; transform: translateZ(0);
+    box-shadow: 0 0 0 2px #3C3C44, 0 0 0 3px #18181B, 0 50px 100px rgba(40, 36, 80, .30), 0 16px 36px rgba(40, 36, 80, .22); }
+  #marco::before { content: ''; position: absolute; top: 12px; left: 50%; transform: translateX(-50%); width: 118px; height: 34px; border-radius: 17px; background: #000; z-index: 9; pointer-events: none; }
   #app { height: 100%; overflow-y: auto; scrollbar-width: none; }
   #app::-webkit-scrollbar { display: none; }
-  .pantalla { padding-top: 52px; min-height: 100%; }
-  .abajo { width: 100%; border-radius: 0 0 44px 44px; }
-  #aviso-flotante { top: 48px; }
+  .pantalla { padding-top: 62px; min-height: 100%; }
+  .abajo { width: 100%; padding-bottom: 26px; }
+  .abajo::after { content: ''; position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); width: 134px; height: 5px; border-radius: 3px; background: #5A5A62; }
+  #aviso-flotante { top: 58px; }
 }
 @media print { html, body, #marco { background: #fff; color: #000; } .abajo, .no-imprimir { display: none !important; } .suave, .eti { color: #333; } .oscura, .casilla { background: #f2f2f2; } }
 </style>
 </head>
 <body>
-<div id="marco"><main id="app"></main>
+<div id="movil"><div id="marco"><main id="app"></main>
 <div id="aviso-flotante" role="status" aria-live="polite"></div>
 <div id="hoja" role="dialog" aria-modal="true" aria-label="Voz"><div id="hoja-dentro"></div></div>
-</div>
+</div></div>
 
 <script>
 // ---------------------------------------------------------------------------
@@ -862,6 +868,13 @@ document.addEventListener('keydown', (ev) => {
   if (ev.key === 'Escape') cierraHoja();
 });
 
+function ajustaMovil() {
+  const m = document.getElementById('movil');
+  const grande = window.matchMedia('(min-width: 600px) and (min-height: 420px)').matches;
+  m.style.zoom = grande ? Math.min(1, (window.innerHeight - 44) / 872).toFixed(3) : '';
+}
+window.addEventListener('resize', ajustaMovil);
+ajustaMovil();
 pinta();
 </script>
 </body>
