@@ -1,0 +1,2309 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Brisa — Demà, millor</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#1D4B5A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Brisa">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<style>
+  :root {
+    --bg-desktop: #E6DDD0;
+    --bg-app: #F5EFE6;
+    --surface: #FFFDF9;
+    --surface-soft: #EFE7DA;
+    --border: #DDD1C0;
+    --border-strong: #C2B29C;
+    --ink: #1E1A16;
+    --ink-soft: #524940;
+    --ink-muted: #695F55;
+
+    /* Semántica cálida con alto contraste (AA/AAA) */
+    --high: #A93F20;
+    --high-bg: #FBE9E2;
+    --high-border: #DF9E88;
+
+    --med: #8A5400;
+    --med-bg: #FBF1D6;
+    --med-border: #DFC079;
+
+    --low: #1F5B44;
+    --low-bg: #E2F0E9;
+    --low-border: #9AC5B3;
+
+    --primary: #1D4B5A;
+    --primary-hover: #163A46;
+    --primary-soft: #E1EDF0;
+
+    --radius-lg: 20px;
+    --radius-md: 14px;
+    --radius-sm: 10px;
+    --tap: 56px;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    margin: 0;
+    background: var(--bg-desktop);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 18px;
+    line-height: 1.45;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    padding: 20px 12px;
+  }
+
+  /* Marco de móvil 390px en escritorio */
+  .phone-frame {
+    width: 390px;
+    max-width: 100%;
+    height: 820px;
+    max-height: calc(100vh - 40px);
+    background: var(--bg-app);
+    border-radius: 38px;
+    border: 10px solid #2A241E;
+    box-shadow: 0 24px 60px rgba(30, 26, 22, 0.28);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  @media (max-width: 450px) {
+    body { padding: 0; background: var(--bg-app); }
+    .phone-frame {
+      width: 100%;
+      height: 100vh;
+      max-height: 100vh;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+    }
+  }
+
+  /* Barra superior fija */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px 10px;
+    background: var(--bg-app);
+    border-bottom: 1px solid var(--border);
+    min-height: 68px;
+    flex-shrink: 0;
+    gap: 10px;
+  }
+
+  .topbar-title {
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0;
+    color: var(--ink);
+    flex: 1;
+  }
+
+  .topbar-sub {
+    font-size: 15px;
+    color: var(--ink-soft);
+    display: block;
+    font-weight: 500;
+  }
+
+  /* Botón volver siempre en el mismo sitio (izquierda) */
+  .btn-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: var(--tap);
+    min-width: var(--tap);
+    padding: 0 14px 0 10px;
+    border-radius: var(--radius-md);
+    border: 2px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .btn-icon-top {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--tap);
+    min-width: var(--tap);
+    border-radius: var(--radius-md);
+    border: 2px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  /* Área desplazable */
+  .content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 16px 112px;
+    scroll-behavior: smooth;
+  }
+  .content.no-bottom-bar { padding-bottom: 32px; }
+
+  /* Tarjetas */
+  .card {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+
+  .card-tap {
+    cursor: pointer;
+    transition: transform 0.08s ease, border-color 0.12s ease;
+    display: block;
+    width: 100%;
+    text-align: left;
+    font: inherit;
+    color: inherit;
+  }
+  .card-tap:active { transform: scale(0.99); border-color: var(--primary); }
+
+  .card-hero {
+    background: var(--surface);
+    border: 2px solid var(--high-border);
+    box-shadow: 0 4px 14px rgba(169, 63, 32, 0.08);
+  }
+  .card-hero.level-med { border-color: var(--med-border); box-shadow: 0 4px 14px rgba(138, 84, 0, 0.08); }
+  .card-hero.level-low { border-color: var(--low-border); box-shadow: 0 4px 14px rgba(31, 91, 68, 0.08); }
+
+  .section-label {
+    font-size: 15px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink-soft);
+    margin: 0 0 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* Métricas principales */
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 10px 0 14px;
+  }
+
+  .metric-box {
+    border-radius: var(--radius-md);
+    padding: 14px 12px;
+    border: 2px solid var(--border);
+    background: var(--surface-soft);
+  }
+  .metric-box.high { background: var(--high-bg); border-color: var(--high-border); }
+  .metric-box.med { background: var(--med-bg); border-color: var(--med-border); }
+  .metric-box.low { background: var(--low-bg); border-color: var(--low-border); }
+
+  .metric-kicker {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    margin-bottom: 4px;
+  }
+
+  .metric-big {
+    font-size: 38px;
+    font-weight: 800;
+    line-height: 1.05;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+  .metric-big small { font-size: 18px; font-weight: 600; color: var(--ink-soft); }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 700;
+    margin-top: 6px;
+  }
+  .pill.high { background: var(--high); color: #FFF; }
+  .pill.med { background: var(--med); color: #FFF; }
+  .pill.low { background: var(--low); color: #FFF; }
+  .pill.neutral { background: var(--surface-soft); color: var(--ink); border: 1px solid var(--border-strong); }
+
+  .margin-note {
+    font-size: 14px;
+    color: var(--ink-soft);
+    margin-top: 4px;
+    font-weight: 600;
+  }
+
+  /* Motivos y consejo */
+  .reasons-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 10px 0 14px;
+  }
+  .reason-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: var(--surface-soft);
+    border: 1.5px solid var(--border-strong);
+    border-radius: 12px;
+    padding: 8px 12px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .advice-box {
+    background: var(--low-bg);
+    border: 2px solid var(--low-border);
+    border-radius: var(--radius-md);
+    padding: 14px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    color: var(--ink);
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  .meta-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    font-size: 15px;
+    color: var(--ink-soft);
+    font-weight: 600;
+  }
+
+  /* Botones accesibles >= 56px */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: var(--tap);
+    padding: 12px 18px;
+    border-radius: var(--radius-md);
+    border: 2px solid transparent;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    width: 100%;
+    text-align: center;
+    line-height: 1.2;
+  }
+  .btn:active { transform: scale(0.99); }
+
+  .btn-primary { background: var(--primary); color: #FFF; }
+  .btn-primary:hover { background: var(--primary-hover); }
+
+  .btn-warm { background: var(--high); color: #FFF; }
+  .btn-safe { background: var(--low); color: #FFF; }
+
+  .btn-outline {
+    background: var(--surface);
+    color: var(--ink);
+    border-color: var(--border-strong);
+  }
+  .btn-outline.selected {
+    background: var(--primary-soft);
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  .btn-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .btn-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* Barra inferior fija (Inicio) */
+  .bottom-bar {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    background: var(--surface);
+    border-top: 2px solid var(--border);
+    padding: 12px 16px 16px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    box-shadow: 0 -8px 24px rgba(30, 26, 22, 0.08);
+    z-index: 10;
+  }
+  .bottom-bar .btn-expense { flex: 1; min-height: 60px; font-size: 19px; }
+  .bottom-bar .btn-mic {
+    width: 64px;
+    min-width: 64px;
+    min-height: 60px;
+    padding: 0;
+    background: var(--high);
+    color: #FFF;
+    border-radius: var(--radius-md);
+  }
+
+  /* Dinero */
+  .money-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .money-cell {
+    background: var(--surface-soft);
+    border-radius: var(--radius-sm);
+    padding: 10px 8px;
+    text-align: center;
+  }
+  .money-cell.highlight {
+    background: var(--high-bg);
+    border: 1.5px solid var(--high-border);
+  }
+  .money-val { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; display: block; }
+  .money-lbl { font-size: 13px; color: var(--ink-soft); font-weight: 600; }
+
+  .waiting-banner {
+    background: var(--high-bg);
+    border: 2px solid var(--high-border);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    margin: 12px 0;
+  }
+  .waiting-banner .big-euro {
+    font-size: 30px;
+    font-weight: 800;
+    color: var(--high);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Barras de progreso / factores */
+  .bar-row { margin-bottom: 14px; }
+  .bar-head { display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 6px; font-size: 17px; }
+  .bar-track { height: 14px; background: var(--surface-soft); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+  .bar-fill { height: 100%; border-radius: 999px; background: var(--primary); }
+  .bar-fill.warm { background: var(--high); }
+  .bar-fill.safe { background: var(--low); }
+
+  /* Segmented control >= 56px */
+  .seg-group {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .seg-btn {
+    min-height: var(--tap);
+    border-radius: var(--radius-sm);
+    border: 2px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .seg-btn.active { background: var(--primary); color: #FFF; border-color: var(--primary); }
+
+  /* Lista de filas tocables */
+  .list-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    min-height: 64px;
+    padding: 12px 14px;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: var(--radius-md);
+    margin-bottom: 10px;
+    text-align: left;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+  }
+  .list-item:active { border-color: var(--primary); }
+  .list-item.static { cursor: default; }
+
+  /* Grid de números 0-10 para cuestionario */
+  .num-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin: 14px 0;
+  }
+  .num-btn {
+    min-height: 60px;
+    border-radius: var(--radius-md);
+    border: 2px solid var(--border-strong);
+    background: var(--surface);
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--ink);
+    cursor: pointer;
+    font-variant-numeric: tabular-nums;
+  }
+  .num-btn.selected {
+    background: var(--primary);
+    color: #FFF;
+    border-color: var(--primary);
+  }
+
+  /* Interruptores grandes (Sí / No) */
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 64px;
+    padding: 12px 14px;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: var(--radius-md);
+    margin-bottom: 10px;
+  }
+  .switch-btn {
+    min-width: 92px;
+    min-height: 48px;
+    border-radius: 999px;
+    border: 2px solid var(--border-strong);
+    background: var(--surface-soft);
+    color: var(--ink);
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .switch-btn.on {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #FFF;
+  }
+
+  /* Inputs grandes */
+  .field { margin-bottom: 16px; }
+  .field label { display: block; font-weight: 700; margin-bottom: 8px; font-size: 17px; }
+  .input-lg {
+    width: 100%;
+    min-height: var(--tap);
+    padding: 12px 14px;
+    font-size: 20px;
+    font-weight: 700;
+    border: 2px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: inherit;
+  }
+  .input-amount {
+    font-size: 34px;
+    text-align: center;
+    min-height: 70px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Barra de progreso del cuestionario */
+  .progress-wrap { margin-bottom: 16px; }
+  .progress-text { font-size: 15px; font-weight: 700; color: var(--ink-soft); margin-bottom: 6px; }
+  .progress-bar { height: 10px; background: var(--surface-soft); border-radius: 999px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--primary); transition: width 0.2s ease; }
+
+  /* Salida rápida fija en cuestionario */
+  .quick-exit {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 2px dashed var(--border-strong);
+  }
+  .quick-exit-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    margin: 0 0 10px;
+    text-align: center;
+  }
+
+  /* Toast de confirmación */
+  .toast {
+    position: absolute;
+    left: 16px; right: 16px; bottom: 92px;
+    background: #1E1A16;
+    color: #FFFDF9;
+    padding: 14px 16px;
+    border-radius: var(--radius-md);
+    font-size: 16px;
+    font-weight: 700;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.28);
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(10px);
+    transition: opacity 0.2s, transform 0.2s;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* Modal (Voz y Confirmar ayuda recibida) */
+  .modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(30, 26, 22, 0.58);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 40;
+    padding: 12px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-sheet {
+    background: var(--bg-app);
+    border: 2px solid var(--border-strong);
+    border-radius: 24px;
+    width: 100%;
+    max-height: 88%;
+    overflow-y: auto;
+    padding: 20px 18px 22px;
+    box-shadow: 0 -10px 30px rgba(0,0,0,0.25);
+  }
+
+  .pulse-ring {
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    background: var(--high);
+    color: #FFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 10px auto 14px;
+    box-shadow: 0 0 0 10px rgba(169, 63, 32, 0.16);
+  }
+  .pulse-ring.listening {
+    animation: pulse 1.2s infinite;
+  }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 4px rgba(169, 63, 32, 0.35); }
+    70% { box-shadow: 0 0 0 20px rgba(169, 63, 32, 0); }
+    100% { box-shadow: 0 0 0 4px rgba(169, 63, 32, 0); }
+  }
+
+  .kv-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .kv-box {
+    background: var(--surface-soft);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+  }
+  .kv-k { font-size: 14px; color: var(--ink-soft); font-weight: 600; display: block; }
+  .kv-v { font-size: 18px; font-weight: 800; color: var(--ink); }
+
+  .voice-quote {
+    background: var(--primary-soft);
+    border-left: 5px solid var(--primary);
+    border-radius: var(--radius-sm);
+    padding: 14px;
+    font-style: italic;
+    font-weight: 600;
+    margin: 8px 0;
+  }
+
+  .chart-wrap {
+    width: 100%;
+    overflow: hidden;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 14px 10px 10px;
+    margin-bottom: 16px;
+  }
+  .chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    margin-top: 8px;
+    padding: 0 6px;
+  }
+  .legend-dot {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+</style>
+</head>
+<body>
+
+<div class="phone-frame" role="application" aria-label="Demà, millor">
+  <header class="topbar" id="topbar"></header>
+  <main class="content" id="main-content"></main>
+  <div class="bottom-bar" id="bottom-bar"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Modal genérico (Voz / Ayuda recibida / Nueva ayuda) -->
+  <div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-sheet" id="modal-sheet"></div>
+  </div>
+</div>
+
+<script>
+/* ==========================================================================
+   ICONOS SVG EN LÍNEA (sin emojis, trazo claro y legible)
+   ========================================================================== */
+const ICONS = {
+  back: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>`,
+  chevron: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>`,
+  mic: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>`,
+  plus: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+  sun: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`,
+  moon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`,
+  drop: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>`,
+  alert: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
+  check: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+  shield: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
+  clock: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
+  wallet: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg>`,
+  clipboard: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>`,
+  camera: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`,
+  doc: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>`,
+  therm: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>`,
+  close: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`
+};
+
+/* ==========================================================================
+   DATOS DE EJEMPLO (Marta · Martes 14 de julio)
+   ========================================================================== */
+const CARE_HOUR_RATE = 15; // 330 € / 22 horas = 15 €/h
+
+const STATE = {
+  user: "Marta",
+  todayLabel: "Martes 14 de julio",
+  todayKey: "2026-07-14",
+  daysLogged: 94,
+  nightDoneToday: false,
+  morningDoneToday: false,
+  hadAdviceToday: true,
+
+  prediction: {
+    fatigue: 7,
+    risk: 62,
+    marginMin: 51,
+    marginMax: 72,
+    reasons: [
+      { icon: "therm", text: "Subida de 8 °C" },
+      { icon: "moon", text: "Has dormido poco" }
+    ],
+    advice: "Evita salir entre las 13 y las 17 h. Lleva agua fría y una toalla húmeda."
+  },
+
+  factors: [
+    { name: "Calor y subidas bruscas", weight: 88, level: "Muy alto" },
+    { name: "Dormir poco", weight: 71, level: "Alto" },
+    { name: "Estrés", weight: 55, level: "Medio" },
+    { name: "Esfuerzo por encima de lo habitual", weight: 43, level: "Medio" }
+  ],
+
+  /* 1 al 14 de julio: 4, 5, 4, 6, 7, 5, 4, 4, 5, 8, 6, 5, 5, 6 */
+  days: [
+    { date: "2026-07-01", label: "1 jul", fullDate: "Miércoles 1 de julio", fatigue: 4, pseudo: "nada", predRisk: 18, predFatigue: 4, temp: 26, tempDiff: 0, heatFelt: "Leve", sleep: 8, stress: "Nada", activity: "Habitual", fever: false, followedAdvice: null, voiceNote: "" },
+    { date: "2026-07-02", label: "2 jul", fullDate: "Jueves 2 de julio", fatigue: 5, pseudo: "nada", predRisk: 24, predFatigue: 5, temp: 28, tempDiff: 2, heatFelt: "Leve", sleep: 7, stress: "Leve", activity: "Habitual", fever: false, followedAdvice: true, voiceNote: "" },
+    { date: "2026-07-03", label: "3 jul", fullDate: "Viernes 3 de julio", fatigue: 4, pseudo: "nada", predRisk: 20, predFatigue: 4, temp: 27, tempDiff: -1, heatFelt: "Nada", sleep: 8, stress: "Nada", activity: "Habitual", fever: false, followedAdvice: null, voiceNote: "" },
+    { date: "2026-07-04", label: "4 jul", fullDate: "Sábado 4 de julio", fatigue: 6, pseudo: "nada", predRisk: 38, predFatigue: 6, temp: 31, tempDiff: 4, heatFelt: "Moderado", sleep: 6, stress: "Leve", activity: "Alta", fever: false, followedAdvice: true, voiceNote: "" },
+    { date: "2026-07-05", label: "5 jul", fullDate: "Domingo 5 de julio", fatigue: 7, pseudo: "leve", predRisk: 58, predFatigue: 7, temp: 33, tempDiff: 2, heatFelt: "Alto", sleep: 6, stress: "Leve", activity: "Habitual", fever: false, followedAdvice: true, voiceNote: "Hormigueo leve en la mano derecha por la tarde, se pasó al descansar en fresco." },
+    { date: "2026-07-06", label: "6 jul", fullDate: "Lunes 6 de julio", fatigue: 5, pseudo: "nada", predRisk: 29, predFatigue: 5, temp: 29, tempDiff: -4, heatFelt: "Leve", sleep: 7, stress: "Moderado", activity: "Suave", fever: false, followedAdvice: true, voiceNote: "" },
+    { date: "2026-07-07", label: "7 jul", fullDate: "Martes 7 de julio", fatigue: 4, pseudo: "nada", predRisk: 19, predFatigue: 4, temp: 27, tempDiff: -2, heatFelt: "Nada", sleep: 8, stress: "Leve", activity: "Habitual", fever: false, followedAdvice: null, voiceNote: "" },
+    { date: "2026-07-08", label: "8 jul", fullDate: "Miércoles 8 de julio", fatigue: 4, pseudo: "nada", predRisk: 17, predFatigue: 4, temp: 27, tempDiff: 0, heatFelt: "Nada", sleep: 8, stress: "Nada", activity: "Habitual", fever: false, followedAdvice: null, voiceNote: "" },
+    { date: "2026-07-09", label: "9 jul", fullDate: "Jueves 9 de julio", fatigue: 5, pseudo: "nada", predRisk: 25, predFatigue: 5, temp: 28, tempDiff: 1, heatFelt: "Leve", sleep: 7, stress: "Leve", activity: "Habitual", fever: false, followedAdvice: true, voiceNote: "" },
+    { date: "2026-07-10", label: "10 jul", fullDate: "Viernes 10 de julio", fatigue: 8, pseudo: "moderado", predRisk: 71, predFatigue: 7, temp: 35, tempDiff: 7, heatFelt: "Alto", sleep: 6, stress: "Leve", activity: "El doble de lo habitual", fever: false, followedAdvice: false, voiceNote: "Fui andando al mercado a mediodía y a la vuelta se me nubló la vista un rato." },
+    { date: "2026-07-11", label: "11 jul", fullDate: "Sábado 11 de julio", fatigue: 6, pseudo: "nada", predRisk: 42, predFatigue: 6, temp: 32, tempDiff: -3, heatFelt: "Moderado", sleep: 7, stress: "Nada", activity: "Suave", fever: false, followedAdvice: true, voiceNote: "" },
+    { date: "2026-07-12", label: "12 jul", fullDate: "Domingo 12 de julio", fatigue: 5, pseudo: "nada", predRisk: 26, predFatigue: 5, temp: 29, tempDiff: -3, heatFelt: "Leve", sleep: 8, stress: "Nada", activity: "Habitual", fever: false, followedAdvice: null, voiceNote: "" },
+    { date: "2026-07-13", label: "13 jul", fullDate: "Lunes 13 de julio", fatigue: 5, pseudo: "nada", predRisk: 24, predFatigue: 5, temp: 28, tempDiff: -1, heatFelt: "Leve", sleep: 7, stress: "Leve", activity: "Habitual", fever: false, followedAdvice: null, voiceNote: "" },
+    { date: "2026-07-14", label: "14 jul", fullDate: "Martes 14 de julio (hoy)", fatigue: 6, pseudo: "nada", predRisk: 34, predFatigue: 6, temp: 28, tempDiff: 0, heatFelt: "Moderado", sleep: 5, stress: "Moderado", activity: "Habitual", fever: false, followedAdvice: true, voiceNote: "" }
+  ],
+
+  /* Totales base acumulados del año (enero-junio + julio) */
+  baseCategoryTotals: {
+    "Terapias": 1595,                 // + 45€ del 13 jul = 1.640 €
+    "Adaptaciones y material": 761,   // + 129€ del 2 jul = 890 €
+    "Desplazamientos": 602,           // + 18€ del 9 jul = 620 €
+    "Cuidados": 330                   // 22 horas × 15 € = 330 €
+  },
+  careHoursTotal: 22,
+  paidWhileWaiting: 2050,
+
+  expenses: [
+    { id: 1, date: "2026-07-13", dateLabel: "13 jul", concept: "Fisioterapia", category: "Terapias", amount: 45, hours: null, hasReceipt: true },
+    { id: 2, date: "2026-07-09", dateLabel: "9 jul", concept: "Taxi al hospital", category: "Desplazamientos", amount: 18, hours: null, hasReceipt: false },
+    { id: 3, date: "2026-07-02", dateLabel: "2 jul", concept: "Chaleco refrigerante", category: "Adaptaciones y material", amount: 129, hours: null, hasReceipt: true }
+  ],
+
+  aids: [
+    {
+      id: 1,
+      concept: "Prestación de dependencia",
+      requestDate: "3 de octubre",
+      requestedAmount: 387,
+      type: "mensual",
+      status: "pendiente",
+      daysWaiting: 284,
+      receivedAmount: null,
+      receivedDate: null
+    },
+    {
+      id: 2,
+      concept: "Adaptar el baño",
+      requestDate: "12 de febrero",
+      requestedAmount: 1500,
+      type: "único",
+      status: "recibida",
+      daysWaiting: 96,
+      receivedAmount: 1200,
+      receivedDate: "19 de mayo"
+    }
+  ],
+
+  privacy: {
+    personalPredictions: true,
+    researchSharing: false
+  },
+
+  /* Estado de navegación y UI */
+  historyStack: [{ view: "home", params: {} }],
+  chartRange: "2w",
+  quiz: null,
+  expenseDraft: { amount: "", hours: "", concept: "", category: "Terapias", date: "2026-07-14", hasReceipt: false },
+  voiceSimIndex: 0
+};
+
+/* ==========================================================================
+   HELPERS DE CÁLCULO Y FORMATO
+   ========================================================================== */
+function fmtEuro(n) {
+  return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".") + " €";
+}
+
+function getRiskMeta(risk) {
+  if (risk >= 55) return { cls: "high", label: "Alto" };
+  if (risk >= 30) return { cls: "med", label: "Medio" };
+  return { cls: "low", label: "Bajo" };
+}
+
+function getFatigueMeta(val) {
+  if (val >= 7) return { cls: "high", label: "Alta" };
+  if (val >= 4) return { cls: "med", label: "Media" };
+  return { cls: "low", label: "Baja" };
+}
+
+function getMoneySummary() {
+  const cat = { ...STATE.baseCategoryTotals };
+  STATE.expenses.forEach(e => {
+    cat[e.category] = (cat[e.category] || 0) + e.amount;
+  });
+  const totalSpent = Object.values(cat).reduce((a, b) => a + b, 0);
+  const totalAids = STATE.aids
+    .filter(a => a.status === "recibida")
+    .reduce((sum, a) => sum + (a.receivedAmount || 0), 0);
+  const outOfPocket = Math.max(0, totalSpent - totalAids);
+  return { cat, totalSpent, totalAids, outOfPocket, paidWhileWaiting: STATE.paidWhileWaiting };
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.innerHTML = `${ICONS.check}<span>${msg}</span>`;
+  el.classList.add("show");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.remove("show"), 3000);
+}
+
+/* ==========================================================================
+   NAVEGACIÓN (siempre con botón Volver arriba a la izquierda)
+   ========================================================================== */
+function currentRoute() {
+  return STATE.historyStack[STATE.historyStack.length - 1];
+}
+
+function navigate(view, params = {}) {
+  STATE.historyStack.push({ view, params });
+  render();
+  document.getElementById("main-content").scrollTop = 0;
+}
+
+function goBack() {
+  if (STATE.historyStack.length > 1) {
+    STATE.historyStack.pop();
+  } else {
+    STATE.historyStack = [{ view: "home", params: {} }];
+  }
+  render();
+  document.getElementById("main-content").scrollTop = 0;
+}
+
+function goHome() {
+  STATE.historyStack = [{ view: "home", params: {} }];
+  render();
+  document.getElementById("main-content").scrollTop = 0;
+}
+
+/* ==========================================================================
+   RENDER PRINCIPAL
+   ========================================================================== */
+function render() {
+  const { view, params } = currentRoute();
+  const topbar = document.getElementById("topbar");
+  const main = document.getElementById("main-content");
+  const bottomBar = document.getElementById("bottom-bar");
+
+  const showBottomBar = view === "home";
+  bottomBar.style.display = showBottomBar ? "flex" : "none";
+  main.classList.toggle("no-bottom-bar", !showBottomBar);
+
+  if (showBottomBar) {
+    bottomBar.innerHTML = `
+      <button class="btn btn-primary btn-expense" onclick="openNewExpense()">
+        ${ICONS.plus} Apuntar gasto
+      </button>
+      <button class="btn btn-mic" onclick="openVoiceModal()" aria-label="Hablar con la app">
+        ${ICONS.mic}
+      </button>
+    `;
+  }
+
+  const routes = {
+    home: renderHome,
+    fatiga: renderFatiga,
+    dia: () => renderDay(params.date),
+    informe: renderReport,
+    cuestionario: renderQuiz,
+    manana: renderMorning,
+    dinero: renderMoney,
+    "nuevo-gasto": renderNewExpense,
+    ayudas: renderAids,
+    privacidad: renderPrivacy
+  };
+
+  (routes[view] || renderHome)(topbar, main);
+}
+
+/* ==========================================================================
+   PANTALLA 1: INICIO
+   ========================================================================== */
+function renderHome(topbar, main) {
+  topbar.innerHTML = `
+    <div>
+      <h1 class="topbar-title">Hola, ${STATE.user}</h1>
+      <span class="topbar-sub">${STATE.todayLabel}</span>
+    </div>
+    <button class="btn-icon-top" onclick="navigate('privacidad')" aria-label="Privacidad y consentimiento" title="Privacidad">
+      ${ICONS.shield}
+    </button>
+  `;
+
+  const p = STATE.prediction;
+  const fMeta = getFatigueMeta(p.fatigue);
+  const rMeta = getRiskMeta(p.risk);
+  const money = getMoneySummary();
+  const pendingAids = STATE.aids.filter(a => a.status === "pendiente");
+  const learningText = STATE.daysLogged >= 14
+    ? `Predicción personal · ${STATE.daysLogged} días`
+    : `Todavía aprendiendo de ti · ${STATE.daysLogged} días`;
+
+  main.innerHTML = `
+    <!-- Bloque principal: Mañana -->
+    <button class="card card-tap card-hero level-${rMeta.cls}" onclick="navigate('fatiga')">
+      <div class="section-label">
+        <span>Previsión para mañana</span>
+        <span style="display:inline-flex;align-items:center;gap:4px;color:var(--primary);">Ver detalle ${ICONS.chevron}</span>
+      </div>
+
+      <div class="hero-grid">
+        <div class="metric-box ${fMeta.cls}">
+          <div class="metric-kicker">Fatiga prevista</div>
+          <div class="metric-big">${p.fatigue}<small> / 10</small></div>
+          <div class="pill ${fMeta.cls}">${ICONS.alert} ${fMeta.label}</div>
+        </div>
+        <div class="metric-box ${rMeta.cls}">
+          <div class="metric-kicker">Pseudobrote</div>
+          <div class="metric-big">${p.risk}<small> / 100</small></div>
+          <div class="pill ${rMeta.cls}">${ICONS.alert} ${rMeta.label}</div>
+          <div class="margin-note">Margen: ${p.marginMin} – ${p.marginMax}</div>
+        </div>
+      </div>
+
+      <div class="section-label" style="margin-top:4px;">Motivos principales</div>
+      <div class="reasons-list">
+        ${p.reasons.map(r => `<span class="reason-chip">${ICONS[r.icon] || ICONS.alert} ${r.text}</span>`).join("")}
+      </div>
+
+      <div class="advice-box">
+        <span style="color:var(--low);flex-shrink:0;margin-top:2px;">${ICONS.drop}</span>
+        <span>${p.advice}</span>
+      </div>
+
+      <div class="meta-foot">
+        <span>${learningText}</span>
+        <span>Sin brote real (&lt;24 h)</span>
+      </div>
+    </button>
+
+    <!-- Cuestionarios de hoy -->
+    <div class="card">
+      <div class="section-label"><span>Tu registro de hoy</span></div>
+      ${!STATE.nightDoneToday ? `
+        <button class="btn btn-primary" onclick="startQuiz()" style="margin-bottom:10px;">
+          ${ICONS.clipboard} Contestar cuestionario de hoy
+        </button>
+      ` : `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 4px 12px;">
+          <span style="display:inline-flex;align-items:center;gap:8px;font-weight:700;color:var(--low);">
+            ${ICONS.check} Cuestionario de hoy guardado
+          </span>
+          <button class="btn btn-outline" style="width:auto;min-height:46px;padding:0 14px;font-size:15px;" onclick="startQuiz()">Cambiar</button>
+        </div>
+      `}
+      ${!STATE.morningDoneToday ? `
+        <button class="btn btn-outline" onclick="navigate('manana')">
+          ${ICONS.moon} Pregunta de la mañana: ¿cómo has dormido?
+        </button>
+      ` : `
+        <div style="font-size:15px;color:var(--ink-soft);font-weight:600;padding:4px;">
+          ${ICONS.moon} Sueño de hoy actualizado · <a href="#" onclick="event.preventDefault();navigate('manana')" style="color:var(--primary);font-weight:700;">Editar</a>
+        </div>
+      `}
+    </div>
+
+    <!-- Bloque de dinero -->
+    <button class="card card-tap" onclick="navigate('dinero')">
+      <div class="section-label">
+        <span style="display:inline-flex;align-items:center;gap:6px;">${ICONS.wallet} Dinero este año</span>
+        <span style="display:inline-flex;align-items:center;gap:4px;color:var(--primary);">Ver gastos ${ICONS.chevron}</span>
+      </div>
+      <div class="money-grid">
+        <div class="money-cell">
+          <span class="money-val">${fmtEuro(money.totalSpent)}</span>
+          <span class="money-lbl">Gastado</span>
+        </div>
+        <div class="money-cell">
+          <span class="money-val" style="color:var(--low);">${fmtEuro(money.totalAids)}</span>
+          <span class="money-lbl">Ayudas</span>
+        </div>
+        <div class="money-cell highlight">
+          <span class="money-val" style="color:var(--high);">${fmtEuro(money.outOfPocket)}</span>
+          <span class="money-lbl">De tu bolsillo</span>
+        </div>
+      </div>
+    </button>
+
+    <!-- Ayudas pendientes -->
+    <div class="card">
+      <div class="section-label">
+        <span>Ayudas pendientes</span>
+        <button class="btn btn-outline" style="width:auto;min-height:44px;padding:0 12px;font-size:15px;" onclick="navigate('ayudas')">Ver todas</button>
+      </div>
+      ${pendingAids.length === 0 ? `
+        <p style="margin:6px 0 0;color:var(--ink-soft);font-weight:600;">No tienes ninguna ayuda pendiente ahora mismo.</p>
+      ` : pendingAids.map(a => `
+        <div style="background:var(--surface-soft);border-radius:14px;padding:14px;margin-top:8px;border:1.5px solid var(--border-strong);">
+          <div style="font-weight:800;font-size:18px;">${a.concept}</div>
+          <div style="font-size:16px;color:var(--ink-soft);margin:4px 0 8px;">
+            ${fmtEuro(a.requestedAmount)}${a.type === "mensual" ? " / mes" : ""} · Pedida el ${a.requestDate}
+          </div>
+          <div class="pill high" style="margin-bottom:12px;">
+            ${ICONS.clock} ${a.daysWaiting} días esperando (ley: 180)
+          </div>
+          <button class="btn btn-safe" onclick="openReceiveAidModal(${a.id})">
+            ${ICONS.check} Ya la he recibido
+          </button>
+        </div>
+      `).join("")}
+    </div>
+  `;
+}
+
+/* ==========================================================================
+   PANTALLA 2: FATIGA Y PSEUDOBROTES (con gráfica SVG interactiva)
+   ========================================================================== */
+function renderFatiga(topbar, main) {
+  topbar.innerHTML = `
+    <button class="btn-back" onclick="goBack()">${ICONS.back} Volver</button>
+    <h1 class="topbar-title">Fatiga y pseudobrotes</h1>
+  `;
+
+  const svgChart = buildFatigueChartSVG(STATE.chartRange);
+
+  main.innerHTML = `
+    <div class="seg-group" role="tablist" aria-label="Periodo de la gráfica">
+      <button class="seg-btn ${STATE.chartRange === '2w' ? 'active' : ''}" onclick="setChartRange('2w')">2 semanas</button>
+      <button class="seg-btn ${STATE.chartRange === '3m' ? 'active' : ''}" onclick="setChartRange('3m')">3 meses</button>
+      <button class="seg-btn ${STATE.chartRange === '1y' ? 'active' : ''}" onclick="setChartRange('1y')">1 año</button>
+    </div>
+
+    <div class="chart-wrap">
+      <div style="font-size:15px;font-weight:700;color:var(--ink-soft);padding:0 6px 6px;">
+        Toca un punto naranja (pseudobrote) para ver ese día
+      </div>
+      ${svgChart}
+      <div class="chart-legend">
+        <span class="legend-dot"><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="#1D4B5A"/></svg> Fatiga</span>
+        <span class="legend-dot"><svg width="16" height="16"><circle cx="8" cy="8" r="6" fill="#A93F20" stroke="#FFF" stroke-width="2"/></svg> Pseudobrote</span>
+        <span class="legend-dot"><svg width="16" height="16"><rect x="3" y="3" width="10" height="10" transform="rotate(45 8 8)" fill="#8A5400"/></svg> Previsión mañana</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-label"><span>Lo que más te afecta</span></div>
+      ${STATE.factors.map(f => `
+        <div class="bar-row">
+          <div class="bar-head">
+            <span>${f.name}</span>
+            <span style="color:var(--ink-soft);font-size:15px;">${f.level}</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill ${f.weight >= 70 ? 'warm' : ''}" style="width:${f.weight}%"></div>
+          </div>
+        </div>
+      `).join("")}
+      <p style="margin:6px 0 0;font-size:15px;color:var(--ink-soft);">
+        Calculado a partir de tus ${STATE.daysLogged} días de registros. Es una guía personal, no un diagnóstico.
+      </p>
+    </div>
+
+    <button class="btn btn-primary" onclick="navigate('informe')" style="margin-bottom:18px;">
+      ${ICONS.doc} Informe para la consulta
+    </button>
+
+    <div class="section-label"><span>Historial reciente</span></div>
+    ${[...STATE.days].reverse().map(d => {
+      const hasPseudo = d.pseudo !== "nada";
+      return `
+        <button class="list-item" onclick="navigate('dia', {date:'${d.date}'})">
+          <div>
+            <div style="font-weight:800;font-size:18px;">${d.fullDate}</div>
+            <div style="font-size:15px;color:var(--ink-soft);margin-top:2px;">
+              Fatiga <strong>${d.fatigue} / 10</strong>
+              ${hasPseudo ? ` · <span style="color:var(--high);font-weight:800;">Pseudobrote ${d.pseudo}</span>` : " · Sin pseudobrote"}
+            </div>
+          </div>
+          <span style="color:var(--primary);">${ICONS.chevron}</span>
+        </button>
+      `;
+    }).join("")}
+  `;
+}
+
+function setChartRange(range) {
+  STATE.chartRange = range;
+  render();
+}
+
+function buildFatigueChartSVG(range) {
+  let pts = [];
+  if (range === "2w") {
+    pts = STATE.days.map(d => ({ label: d.label, val: d.fatigue, pseudo: d.pseudo, date: d.date, forecast: false }));
+  } else if (range === "3m") {
+    const base = [
+      { label: "May", val: 4.5, pseudo: "nada", date: "2026-07-01" },
+      { label: "15 may", val: 5.2, pseudo: "nada", date: "2026-07-02" },
+      { label: "Jun", val: 5.8, pseudo: "leve", date: "2026-07-05" },
+      { label: "15 jun", val: 6.1, pseudo: "nada", date: "2026-07-06" },
+      { label: "1 jul", val: 4.8, pseudo: "nada", date: "2026-07-01" },
+      { label: "5 jul", val: 7.0, pseudo: "leve", date: "2026-07-05" },
+      { label: "10 jul", val: 8.0, pseudo: "moderado", date: "2026-07-10" },
+      { label: "14 jul", val: STATE.days[STATE.days.length - 1].fatigue, pseudo: "nada", date: "2026-07-14" }
+    ];
+    pts = base;
+  } else {
+    pts = [
+      { label: "Ago", val: 6.4, pseudo: "moderado", date: "2026-07-10" },
+      { label: "Oct", val: 4.6, pseudo: "nada", date: "2026-07-01" },
+      { label: "Dic", val: 4.2, pseudo: "nada", date: "2026-07-03" },
+      { label: "Feb", val: 4.8, pseudo: "nada", date: "2026-07-07" },
+      { label: "Abr", val: 5.1, pseudo: "leve", date: "2026-07-05" },
+      { label: "Jun", val: 5.9, pseudo: "leve", date: "2026-07-05" },
+      { label: "10 jul", val: 8.0, pseudo: "moderado", date: "2026-07-10" },
+      { label: "Hoy", val: STATE.days[STATE.days.length - 1].fatigue, pseudo: "nada", date: "2026-07-14" }
+    ];
+  }
+
+  // Último punto: previsión de mañana con margen de incertidumbre
+  const tomorrowVal = STATE.prediction.fatigue;
+  pts.push({
+    label: "Mañana",
+    val: tomorrowVal,
+    min: Math.max(0, tomorrowVal - 1.2),
+    max: Math.min(10, tomorrowVal + 1.2),
+    pseudo: "nada",
+    date: null,
+    forecast: true
+  });
+
+  const W = 336, H = 205, padL = 30, padR = 22, padT = 18, padB = 34;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+  const xPos = i => padL + (i / (pts.length - 1)) * plotW;
+  const yPos = v => padT + plotH - (v / 10) * plotH;
+
+  const gridLines = [0, 5, 10].map(v => `
+    <line x1="${padL}" y1="${yPos(v)}" x2="${W - padR}" y2="${yPos(v)}" stroke="#DDD1C0" stroke-width="1.2"/>
+    <text x="${padL - 8}" y="${yPos(v) + 5}" text-anchor="end" font-size="12" font-weight="700" fill="#695F55">${v}</text>
+  `).join("");
+
+  // Línea histórica (hasta penúltimo punto)
+  const histCoords = pts.slice(0, -1).map((p, i) => `${xPos(i).toFixed(1)},${yPos(p.val).toFixed(1)}`).join(" ");
+  const lastHistIdx = pts.length - 2;
+  const foreIdx = pts.length - 1;
+  const forePt = pts[foreIdx];
+
+  // Banda de incertidumbre de mañana
+  const bandTop = yPos(forePt.max);
+  const bandBot = yPos(forePt.min);
+  const fx = xPos(foreIdx);
+  const lx = xPos(lastHistIdx);
+  const ly = yPos(pts[lastHistIdx].val);
+
+  const uncertaintyPoly = `<polygon points="${lx},${ly} ${fx},${bandTop} ${fx},${bandBot}" fill="#8A5400" fill-opacity="0.18"/>`;
+  const forecastLine = `<line x1="${lx}" y1="${ly}" x2="${fx}" y2="${yPos(forePt.val)}" stroke="#8A5400" stroke-width="3" stroke-dasharray="6 4"/>`;
+  const uncertaintyBar = `<line x1="${fx}" y1="${bandTop}" x2="${fx}" y2="${bandBot}" stroke="#8A5400" stroke-width="4" stroke-linecap="round"/>`;
+
+  const circles = pts.map((p, i) => {
+    const cx = xPos(i), cy = yPos(p.val);
+    if (p.forecast) {
+      return `
+        <g>
+          <rect x="${cx - 7}" y="${cy - 7}" width="14" height="14" transform="rotate(45 ${cx} ${cy})" fill="#8A5400" stroke="#FFFDF9" stroke-width="2"/>
+          <text x="${cx}" y="${cy - 14}" text-anchor="middle" font-size="12" font-weight="800" fill="#8A5400">${p.val}</text>
+        </g>
+      `;
+    }
+    if (p.pseudo !== "nada") {
+      return `
+        <g style="cursor:pointer" onclick="navigate('dia', {date:'${p.date}'})">
+          <circle cx="${cx}" cy="${cy}" r="18" fill="transparent"/>
+          <circle cx="${cx}" cy="${cy}" r="10" fill="#A93F20" fill-opacity="0.22"/>
+          <circle cx="${cx}" cy="${cy}" r="6.5" fill="#A93F20" stroke="#FFFDF9" stroke-width="2"/>
+        </g>
+      `;
+    }
+    return `
+      <g style="cursor:pointer" onclick="navigate('dia', {date:'${p.date}'})">
+        <circle cx="${cx}" cy="${cy}" r="14" fill="transparent"/>
+        <circle cx="${cx}" cy="${cy}" r="4" fill="#1D4B5A"/>
+      </g>
+    `;
+  }).join("");
+
+  // Etiquetas eje X espaciadas
+  const step = range === "2w" ? 4 : 2;
+  const xLabels = pts.map((p, i) => {
+    if (i === 0 || i === pts.length - 1 || i % step === 0) {
+      return `<text x="${xPos(i)}" y="${H - 8}" text-anchor="middle" font-size="11" font-weight="700" fill="${p.forecast ? '#8A5400' : '#695F55'}">${p.label}</text>`;
+    }
+    return "";
+  }).join("");
+
+  return `
+    <svg viewBox="0 0 ${W} ${H}" width="100%" aria-label="Gráfica de fatiga y pseudobrotes">
+      ${gridLines}
+      ${uncertaintyPoly}
+      <polyline points="${histCoords}" fill="none" stroke="#1D4B5A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      ${forecastLine}
+      ${uncertaintyBar}
+      ${circles}
+      ${xLabels}
+    </svg>
+  `;
+}
+
+/* ==========================================================================
+   PANTALLA 3: UN DÍA CONCRETO
+   ========================================================================== */
+function renderDay(dateKey) {
+  const topbar = document.getElementById("topbar");
+  const main = document.getElementById("main-content");
+  const day = STATE.days.find(d => d.date === dateKey) || STATE.days[STATE.days.length - 1];
+  const dayExpenses = STATE.expenses.filter(e => e.date === day.date);
+
+  topbar.innerHTML = `
+    <button class="btn-back" onclick="goBack()">${ICONS.back} Volver</button>
+    <h1 class="topbar-title">${day.label}</h1>
+  `;
+
+  const pseudoMap = {
+    nada: { cls: "low", text: "Sin pseudobrote" },
+    leve: { cls: "med", text: "Pseudobrote leve" },
+    moderado: { cls: "high", text: "Pseudobrote moderado" },
+    grave: { cls: "high", text: "Pseudobrote grave" }
+  };
+  const pm = pseudoMap[day.pseudo] || pseudoMap.nada;
+  const fm = getFatigueMeta(day.fatigue);
+  const diffStr = day.tempDiff > 0 ? `+${day.tempDiff} °C` : `${day.tempDiff} °C`;
+
+  main.innerHTML = `
+    <div class="card">
+      <div class="section-label"><span>${day.fullDate}</span></div>
+      <div class="hero-grid">
+        <div class="metric-box ${fm.cls}">
+          <div class="metric-kicker">Fatiga del día</div>
+          <div class="metric-big">${day.fatigue}<small> / 10</small></div>
+          <div class="pill ${fm.cls}">${fm.label}</div>
+        </div>
+        <div class="metric-box ${pm.cls}">
+          <div class="metric-kicker">Pseudobrote</div>
+          <div style="font-size:20px;font-weight:800;margin-top:6px;">${pm.text}</div>
+        </div>
+      </div>
+
+      <div style="background:var(--surface-soft);border-radius:12px;padding:12px 14px;margin-top:8px;">
+        <div style="font-size:14px;font-weight:700;color:var(--ink-soft);">Qué había predicho la app la víspera</div>
+        <div style="font-size:18px;font-weight:800;margin-top:4px;">
+          Riesgo de pseudobrote: ${day.predRisk} / 100 · Fatiga prevista: ${day.predFatigue} / 10
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-label"><span>Datos de ese día</span></div>
+      <div class="kv-grid">
+        <div class="kv-box"><span class="kv-k">Temperatura</span><span class="kv-v">${day.temp} °C (${diffStr})</span></div>
+        <div class="kv-box"><span class="kv-k">Calor pasado</span><span class="kv-v">${day.heatFelt}</span></div>
+        <div class="kv-box"><span class="kv-k">Sueño</span><span class="kv-v">${day.sleep} / 10</span></div>
+        <div class="kv-box"><span class="kv-k">Estrés</span><span class="kv-v">${day.stress}</span></div>
+        <div class="kv-box"><span class="kv-k">Actividad</span><span class="kv-v">${day.activity}</span></div>
+        <div class="kv-box"><span class="kv-k">Fiebre</span><span class="kv-v">${day.fever ? "Sí" : "No"}</span></div>
+        <div class="kv-box" style="grid-column:1 / -1;">
+          <span class="kv-k">¿Siguió los consejos?</span>
+          <span class="kv-v">${day.followedAdvice === null ? "No hubo aviso especial" : (day.followedAdvice ? "Sí los siguió" : "No los siguió")}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-label"><span>Nota de voz</span></div>
+      ${day.voiceNote ? `
+        <div class="voice-quote">«${day.voiceNote}»</div>
+      ` : `<p style="margin:0;color:var(--ink-soft);">No guardaste ninguna nota de voz este día.</p>`}
+    </div>
+
+    <div class="card">
+      <div class="section-label"><span>Gastos de este día</span></div>
+      ${dayExpenses.length ? dayExpenses.map(e => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);">
+          <div><strong>${e.concept}</strong><div style="font-size:14px;color:var(--ink-soft);">${e.category}</div></div>
+          <strong style="font-size:20px;">${fmtEuro(e.amount)}</strong>
+        </div>
+      `).join("") : `<p style="margin:0;color:var(--ink-soft);">Sin gastos registrados este día.</p>`}
+    </div>
+  `;
+}
+
+/* ==========================================================================
+   PANTALLA 4: INFORME PARA LA CONSULTA (neurólogo)
+   ========================================================================== */
+function renderReport(topbar, main) {
+  topbar.innerHTML = `
+    <button class="btn-back" onclick="goBack()">${ICONS.back} Volver</button>
+    <h1 class="topbar-title">Informe para consulta</h1>
+  `;
+
+  const avgFat = (STATE.days.reduce((s, d) => s + d.fatigue, 0) / STATE.days.length).toFixed(1);
+  const pseudos = STATE.days.filter(d => d.pseudo !== "nada");
+  const money = getMoneySummary();
+
+  main.innerHTML = `
+    <div class="card">
+      <div class="section-label"><span>Resumen clínico · Últimos 14 días</span></div>
+      <div style="font-size:20px;font-weight:800;margin-bottom:4px;">Paciente: ${STATE.user}</div>
+      <div style="font-size:15px;color:var(--ink-soft);margin-bottom:14px;">Generado el ${STATE.todayLabel} · ${STATE.daysLogged} días de seguimiento</div>
+
+      <div class="kv-grid" style="margin-bottom:14px;">
+        <div class="kv-box"><span class="kv-k">Fatiga media</span><span class="kv-v">${avgFat} / 10</span></div>
+        <div class="kv-box"><span class="kv-k">Pseudobrotes (14 d)</span><span class="kv-v">${pseudos.length} episodios</span></div>
+      </div>
+
+      <div style="font-weight:800;margin:10px 0 6px;">Episodios de pseudobrote (&lt;24 h):</div>
+      ${pseudos.map(d => `
+        <div style="background:var(--high-bg);border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:16px;">
+          <strong>${d.fullDate}</strong> · Nivel ${d.pseudo} · Fatiga ${d.fatigue}/10 · ${d.temp} °C (${d.tempDiff >= 0 ? '+' : ''}${d.tempDiff} °C)
+          ${d.voiceNote ? `<div style="font-style:italic;margin-top:4px;">«${d.voiceNote}»</div>` : ""}
+        </div>
+      `).join("")}
+
+      <div style="font-weight:800;margin:14px 0 6px;">Principales desencadenantes personales:</div>
+      <ol style="margin:0;padding-left:22px;font-weight:600;">
+        ${STATE.factors.map(f => `<li style="margin-bottom:4px;">${f.name} (${f.level})</li>`).join("")}
+      </ol>
+
+      <div style="font-weight:800;margin:14px 0 6px;">Impacto económico del año:</div>
+      <p style="margin:0;font-size:16px;">
+        Gasto total ${fmtEuro(money.totalSpent)} · De su bolsillo ${fmtEuro(money.outOfPocket)} · En espera de ayudas: ${fmtEuro(money.paidWhileWaiting)}.
+      </p>
+    </div>
+
+    <button class="btn btn-primary" onclick="window.print()">
+      ${ICONS.doc} Imprimir o guardar en PDF
+    </button>
+  `;
+}
+
+/* ==========================================================================
+   PANTALLA 5: CUESTIONARIO DE LA NOCHE (1 pregunta por pantalla + salida rápida)
+   ========================================================================== */
+function startQuiz() {
+  STATE.quiz = {
+    step: 1,
+    fatigue: 6,
+    hasPseudo: null,
+    pseudoLevel: "nada",
+    stress: "Leve",
+    heatFelt: "Moderado",
+    fever: false,
+    alcohol: false,
+    coffee: false,
+    lateDinner: false,
+    skippedMeal: false,
+    hydration: "Normal",
+    followedAdvice: true,
+    finished: false
+  };
+  navigate("cuestionario");
+}
+
+function renderQuiz(topbar, main) {
+  const q = STATE.quiz;
+  const totalSteps = STATE.hadAdviceToday ? 6 : 5;
+
+  topbar.innerHTML = `
+    <button class="btn-back" onclick="goBack()">${ICONS.back} Volver</button>
+    <h1 class="topbar-title">Cuestionario de hoy</h1>
+    <button class="btn-icon-top" onclick="openVoiceModal('quiz')" aria-label="Contestar por voz">${ICONS.mic}</button>
+  `;
+
+  if (q.finished) {
+    const p = STATE.prediction;
+    const fMeta = getFatigueMeta(p.fatigue);
+    const rMeta = getRiskMeta(p.risk);
+    main.innerHTML = `
+      <div class="card card-hero level-${rMeta.cls}">
+        <div class="pill low" style="margin-bottom:10px;">${ICONS.check} Registro guardado</div>
+        <h2 style="margin:0 0 10px;font-size:22px;">Así pinta mañana</h2>
+        <div class="hero-grid">
+          <div class="metric-box ${fMeta.cls}">
+            <div class="metric-kicker">Fatiga mañana</div>
+            <div class="metric-big">${p.fatigue}<small> / 10</small></div>
+            <div class="pill ${fMeta.cls}">${fMeta.label}</div>
+          </div>
+          <div class="metric-box ${rMeta.cls}">
+            <div class="metric-kicker">Pseudobrote</div>
+            <div class="metric-big">${p.risk}<small> / 100</small></div>
+            <div class="pill ${rMeta.cls}">${rMeta.label}</div>
+            <div class="margin-note">Margen: ${p.marginMin} – ${p.marginMax}</div>
+          </div>
+        </div>
+        <div class="reasons-list">
+          ${p.reasons.map(r => `<span class="reason-chip">${ICONS[r.icon] || ICONS.alert} ${r.text}</span>`).join("")}
+        </div>
+        <div class="advice-box">
+          <span style="color:var(--low);flex-shrink:0;">${ICONS.drop}</span>
+          <span>${p.advice}</span>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="goHome()">Volver al inicio</button>
+    `;
+    return;
+  }
+
+  let body = "";
+  if (q.step === 1) {
+    body = `
+      <h2 style="margin:0 0 6px;font-size:22px;">¿Cuánta fatiga has tenido hoy?</h2>
+      <p style="margin:0 0 10px;color:var(--ink-soft);">0 es nada de fatiga · 10 es fatiga máxima</p>
+      <div class="num-grid">
+        ${[0,1,2,3,4,5,6,7,8,9,10].map(n => `
+          <button class="num-btn ${q.fatigue === n ? 'selected' : ''}" onclick="STATE.quiz.fatigue=${n};render();">${n}</button>
+        `).join("")}
+      </div>
+      <button class="btn btn-primary" onclick="STATE.quiz.step=2;render();">Siguiente</button>
+    `;
+  } else if (q.step === 2) {
+    body = `
+      <h2 style="margin:0 0 12px;font-size:22px;">¿Has tenido un pseudobrote hoy?</h2>
+      <div class="btn-row" style="margin-bottom:16px;">
+        <button class="btn btn-outline ${q.hasPseudo === false ? 'selected' : ''}" onclick="STATE.quiz.hasPseudo=false;STATE.quiz.pseudoLevel='nada';render();">No</button>
+        <button class="btn btn-outline ${q.hasPseudo === true ? 'selected' : ''}" onclick="STATE.quiz.hasPseudo=true;if(STATE.quiz.pseudoLevel==='nada')STATE.quiz.pseudoLevel='leve';render();">Sí</button>
+      </div>
+      ${q.hasPseudo === true ? `
+        <div class="section-label"><span>¿Cómo de intenso ha sido?</span></div>
+        <div class="btn-stack" style="margin-bottom:16px;">
+          <button class="btn btn-outline ${q.pseudoLevel==='leve'?'selected':''}" style="text-align:left;justify-content:flex-start;padding:14px;" onclick="STATE.quiz.pseudoLevel='leve';render();">
+            <div><strong>Leve</strong><div style="font-size:15px;font-weight:500;">Lo he notado, pero he hecho vida normal</div></div>
+          </button>
+          <button class="btn btn-outline ${q.pseudoLevel==='moderado'?'selected':''}" style="text-align:left;justify-content:flex-start;padding:14px;" onclick="STATE.quiz.pseudoLevel='moderado';render();">
+            <div><strong>Moderado</strong><div style="font-size:15px;font-weight:500;">He tenido que dejar o adaptar cosas</div></div>
+          </button>
+          <button class="btn btn-outline ${q.pseudoLevel==='grave'?'selected':''}" style="text-align:left;justify-content:flex-start;padding:14px;" onclick="STATE.quiz.pseudoLevel='grave';render();">
+            <div><strong>Grave</strong><div style="font-size:15px;font-weight:500;">No he podido hacer vida normal</div></div>
+          </button>
+        </div>
+      ` : ""}
+      <button class="btn btn-primary" onclick="if(STATE.quiz.hasPseudo===null)STATE.quiz.hasPseudo=false;STATE.quiz.step=3;render();">Siguiente</button>
+    `;
+  } else if (q.step === 3) {
+    body = `
+      <h2 style="margin:0 0 14px;font-size:22px;">¿Cuánto estrés has sentido hoy?</h2>
+      <div class="btn-stack" style="margin-bottom:16px;">
+        ${["Nada", "Leve", "Moderado", "Alto"].map(lvl => `
+          <button class="btn btn-outline ${q.stress === lvl ? 'selected' : ''}" onclick="STATE.quiz.stress='${lvl}';STATE.quiz.step=4;render();">${lvl}</button>
+        `).join("")}
+      </div>
+    `;
+  } else if (q.step === 4) {
+    body = `
+      <h2 style="margin:0 0 14px;font-size:22px;">¿Has pasado calor hoy?</h2>
+      <div class="btn-stack" style="margin-bottom:16px;">
+        ${["Nada", "Leve", "Moderado", "Alto"].map(lvl => `
+          <button class="btn btn-outline ${q.heatFelt === lvl ? 'selected' : ''}" onclick="STATE.quiz.heatFelt='${lvl}';STATE.quiz.step=5;render();">${lvl}</button>
+        `).join("")}
+      </div>
+    `;
+  } else if (q.step === 5) {
+    const toggles = [
+      ["fever", "Fiebre o infección"],
+      ["alcohol", "Alcohol"],
+      ["coffee", "Café por la tarde"],
+      ["lateDinner", "Cena tardía o copiosa"],
+      ["skippedMeal", "Comida saltada"]
+    ];
+    body = `
+      <h2 style="margin:0 0 12px;font-size:22px;">Hábitos e hidratación hoy</h2>
+      ${toggles.map(([k, lbl]) => `
+        <div class="toggle-row">
+          <span style="font-weight:700;">${lbl}</span>
+          <button class="switch-btn ${q[k] ? 'on' : ''}" onclick="STATE.quiz['${k}']=!STATE.quiz['${k}'];render();">
+            ${q[k] ? "Sí" : "No"}
+          </button>
+        </div>
+      `).join("")}
+      <div class="section-label" style="margin-top:14px;"><span>Hidratación</span></div>
+      <div class="seg-group">
+        ${["Poca", "Normal", "Mucha"].map(h => `
+          <button class="seg-btn ${q.hydration === h ? 'active' : ''}" onclick="STATE.quiz.hydration='${h}';render();">${h}</button>
+        `).join("")}
+      </div>
+      <button class="btn btn-primary" onclick="${STATE.hadAdviceToday ? 'STATE.quiz.step=6;render();' : 'finishQuiz();'}">
+        ${STATE.hadAdviceToday ? "Siguiente" : "Guardar y ver mañana"}
+      </button>
+    `;
+  } else if (q.step === 6) {
+    body = `
+      <h2 style="margin:0 0 14px;font-size:22px;">¿Seguiste los consejos de hoy?</h2>
+      <div class="btn-row" style="margin-bottom:18px;">
+        <button class="btn btn-outline ${q.followedAdvice === true ? 'selected' : ''}" onclick="STATE.quiz.followedAdvice=true;finishQuiz();">Sí</button>
+        <button class="btn btn-outline ${q.followedAdvice === false ? 'selected' : ''}" onclick="STATE.quiz.followedAdvice=false;finishQuiz();">No</button>
+      </div>
+    `;
+  }
+
+  main.innerHTML = `
+    <div class="progress-wrap">
+      <div class="progress-text">Pregunta ${q.step} de ${totalSteps}</div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${(q.step / totalSteps) * 100}%"></div></div>
+    </div>
+
+    <div class="card">${body}</div>
+
+    <div class="quick-exit">
+      <p class="quick-exit-title">¿Sin energía para contestar hoy? Salida rápida:</p>
+      <div class="btn-row">
+        <button class="btn btn-safe" onclick="quickFinishQuiz(false)">Hoy bien</button>
+        <button class="btn btn-warm" onclick="quickFinishQuiz(true)">Hoy mal</button>
+      </div>
+    </div>
+  `;
+}
+
+function finishQuiz() {
+  const q = STATE.quiz;
+  const today = STATE.days[STATE.days.length - 1];
+  today.fatigue = q.fatigue;
+  today.pseudo = q.hasPseudo ? q.pseudoLevel : "nada";
+  today.stress = q.stress;
+  today.heatFelt = q.heatFelt;
+  today.fever = q.fever;
+  today.followedAdvice = STATE.hadAdviceToday ? q.followedAdvice : null;
+
+  // Recalcular predicción de mañana de forma coherente y transparente
+  let fat = Math.round(Math.min(10, Math.max(2, 4.2 + q.fatigue * 0.35 + (q.fever ? 1.5 : 0) + (q.heatFelt === "Alto" ? 1 : 0))));
+  let risk = Math.round(Math.min(95, Math.max(12, 34 + q.fatigue * 3.5 + (q.fever ? 18 : 0) + (q.heatFelt === "Alto" ? 12 : 0) + (q.stress === "Alto" ? 8 : 0) - (q.followedAdvice ? 4 : 0))));
+  const reasons = [{ icon: "therm", text: "Subida de 8 °C" }];
+  if (q.fever) reasons.unshift({ icon: "alert", text: "Fiebre o infección hoy" });
+  else if (q.fatigue >= 7) reasons.push({ icon: "alert", text: "Fatiga alta hoy" });
+  else reasons.push({ icon: "moon", text: "Has dormido poco" });
+
+  STATE.prediction = {
+    fatigue: fat,
+    risk: risk,
+    marginMin: Math.max(5, risk - 10),
+    marginMax: Math.min(98, risk + 10),
+    reasons: reasons.slice(0, 3),
+    advice: risk >= 55
+      ? "Evita salir entre las 13 y las 17 h. Lleva agua fría y una toalla húmeda."
+      : "Día llevadero. Mantén tu ritmo habitual e hidrátate bien en las horas centrales."
+  };
+
+  if (!STATE.nightDoneToday) {
+    STATE.daysLogged += 1;
+    STATE.nightDoneToday = true;
+  }
+  q.finished = true;
+  render();
+}
+
+function quickFinishQuiz(isBad) {
+  const today = STATE.days[STATE.days.length - 1];
+  today.fatigue = isBad ? 8 : 4;
+  today.pseudo = isBad ? "leve" : "nada";
+  STATE.prediction.fatigue = isBad ? 8 : 5;
+  STATE.prediction.risk = isBad ? 72 : 41;
+  STATE.prediction.marginMin = isBad ? 60 : 30;
+  STATE.prediction.marginMax = isBad ? 83 : 53;
+  STATE.prediction.reasons = isBad
+    ? [{ icon: "alert", text: "Has marcado «Hoy mal»" }, { icon: "therm", text: "Subida de 8 °C" }]
+    : [{ icon: "therm", text: "Subida de 8 °C" }, { icon: "check", text: "Hoy te has encontrado bien" }];
+  if (!STATE.nightDoneToday) {
+    STATE.daysLogged += 1;
+    STATE.nightDoneToday = true;
+  }
+  showToast(isBad ? "Guardado: hoy mal. Cuídate mucho." : "Guardado: hoy bien.");
+  goHome();
+}
+
+/* ==========================================================================
+   PANTALLA 6: PREGUNTA DE LA MAÑANA
+   ========================================================================== */
+function renderMorning(topbar, main) {
+  topbar.innerHTML = `
+    <button class="btn-back" onclick="goBack()">${ICONS.back} Volver</button>
+    <h1 class="topbar-title">Pregunta de la mañana</h1>
+  `;
+  const today = STATE.days[STATE.days.length - 1];
+
+  main.innerHTML = `
+    <div class="card">
+      <h2 style="margin:0 0 8px;font-size:23px;">¿Cómo has dormido esta noche?</h2>
+      <p style="margin:0 0 12px;color:var(--ink-soft);">1 es muy mal · 10 es muy bien</p>
+      <div class="num-grid" style="grid-template-columns:repeat(5,1fr);">
+        ${[1,2,3,4,5,6,7,8,9,10].map(n => `
+          <button class="num-btn ${today.sleep === n ? 'selected' : ''}" onclick="answerMorning(${n})">${n}</button>
+        `).join("")}
+      </div>
+    </div>
+    ${STATE.morningDoneToday ? `
+      <div class="card">
+        <div class="pill low" style="margin-bottom:8px;">${ICONS.check} Previsión actualizada</div>
+        <div style="font-size:19px;font-weight:800;">Fatiga prevista: ${STATE.prediction.fatigue} / 10 · Riesgo: ${STATE.prediction.risk} / 100</div>
+        <p style="margin:8px 0 0;color:var(--ink-soft);">${STATE.prediction.advice}</p>
+      </div>
+    ` : ""}
+  `;
+}
+
+function answerMorning(score) {
+  const today = STATE.days[STATE.days.length - 1];
+  today.sleep = score;
+  STATE.morningDoneToday = true;
+  if (score <= 5) {
+    STATE.prediction.fatigue = Math.min(10, 7);
+    STATE.prediction.risk = 66;
+    STATE.prediction.marginMin = 55;
+    STATE.prediction.marginMax = 76;
+    STATE.prediction.reasons = [{ icon: "therm", text: "Subida de 8 °C" }, { icon: "moon", text: `Sueño bajo (${score}/10)` }];
+  } else {
+    STATE.prediction.fatigue = 6;
+    STATE.prediction.risk = 52;
+    STATE.prediction.marginMin = 42;
+    STATE.prediction.marginMax = 63;
+    STATE.prediction.reasons = [{ icon: "therm", text: "Subida de 8 °C" }, { icon: "check", text: `Buen descanso (${score}/10)` }];
+  }
+  showToast(`Sueño guardado (${score}/10). Previsión actualizada.`);
+  render();
+}
+
+/* ==========================================================================
+   PANTALLA 7: DINERO
+   ========================================================================== */
+function renderMoney(topbar, main) {
+  topbar.innerHTML = `
+    <button class="btn-back" onclick="goBack()">${ICONS.back} Volver</button>
+    <h1 class="topbar-title">Dinero y coste oculto</h1>
+  `;
+
+  const m = getMoneySummary();
+  const categories = [
+    { name: "Terapias", val: m.cat["Terapias"] },
+    { name: "Adaptaciones y material", val: m.cat["Adaptaciones y material"] },
+    { name: "Desplazamientos", val: m.cat["Desplazamientos"] },
+    { name: "Cuidados", val: m.cat["Cuidados"], sub: `${STATE.careHoursTotal} horas familiares (${CARE_HOUR_RATE} €/h)` }
+  ];
+
+  main.innerHTML = `
+    <div class="card">
+      <div class="section-label"><span>Resumen de este año</span></div>
+      <div class="money-grid">
+        <div class="money-cell">
+          <span class="money-val">${fmtEuro(m.totalSpent)}</span>
+          <span class="money-lbl">Gastado</span>
+        </div>
+        <div class="money-cell">
+          <span class="money-val" style="color:var(--low);">${fmtEuro(m.totalAids)}</span>
+          <span class="money-lbl">Ayudas</span>
+        </div>
+        <div class="money-cell highlight">
+          <span class="money-val" style="color:var(--high);">${fmtEuro(m.outOfPocket)}</span>
+          <span class="money-lbl">Tu bolsillo</span>
+        </div>
+      </div>
+
+      <div class="waiting-banner">
+        <div style="font-size:15px;font-weight:700;color:var(--ink);">Lo que has pagado mientras esperabas una ayuda</div>
+        <div class="big-euro">${fmtEuro(m.paidWhileWaiting)}</div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="openNewExpense()">${ICONS.plus} Gasto</button>
+        <button class="btn btn-outline" onclick="navigate('ayudas')">Ver ayudas</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-label"><span>Desglose por categorías</span></div>
+      ${categories.map(c => {
+        const pct = m.totalSpent ? Math.round((c.val / m.totalSpent) * 100) : 0;
+        return `
+          <div class="bar-row">
+            <div class="bar-head">
+              <span>${c.name}</span>
+              <span>${fmtEuro(c.val)}</span>
+            </div>
+            ${c.sub ? `<div style="font-size:14px;color:var(--ink-soft);margin:-4px 0 6px;">${c.sub}</div>` : ""}
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+          </div>
+        `;
+      }).join("")}
+    </div>
+
+    <div class="section-label"><span>Historial de gastos</span></div>
+    ${STATE.expenses.map(e => `
+      <div class="list-item static">
+        <div>
+          <div style="font-weight:800;">${e.concept}</div>
+          <div style="font-size:15px;color:var(--ink-soft);">
+            ${e.dateLabel} · ${e.category}${e.hours ? ` · ${e.hours} h` : ""}${e.hasReceipt ? " · Tique guardado" : ""}
+          </div>
+        </div>
+        <strong style="font-size:20px;font-variant-numeric:tabular-nums;">${fmtEuro(e.amount)}</strong>
+      </div>
+    `).join("")}
+  `;
+}
+
+/* ==========================================================================
+   PANTALLA 8: APUNTAR GASTO (3 toques)
+   ========================================================================== */
+function openNewExpense(prefill = {}) {
+  STATE.expenseDraft = {
+    amount: prefill.amount || "",
+    hours: "",
+    concept: prefill.concept || "",
+    category: prefill.category || "Terapias",
+    date: STATE.todayKey,
+    hasReceipt: false
+  };
+  navigate("nuevo-gasto");
+}
+
+function renderNewExpense(topbar, main) {
+  const d = STATE.expenseDraft;
+  const isCare = d.category === "Cuidados";
+
+  topbar.innerHTML = `
+    <button class="btn-back" onclick="goBack()">${ICONS.back} Volver</button>
+    <h1 class="topbar-title">Apuntar gasto</h1>
+    <button class="btn-icon-top" onclick="openVoiceModal('expense')" aria-label="Dictar gasto">${ICONS.mic}</button>
+  `;
+
+  main.innerHTML = `
+    <div class="card">
+      <div class="field">
+        <label for="exp-amount">${isCare ? `Horas de cuidado familiar (${CARE_HOUR_RATE} €/h)` : "Importe (€)"}</label>
+        ${isCare ? `
+          <input id="exp-amount" class="input-lg input-amount" type="number" inputmode="decimal" placeholder="2" value="${d.hours}" oninput="STATE.expenseDraft.hours=this.value;document.getElementById('care-eq').textContent=this.value?fmtEuro(Number(this.value)*${CARE_HOUR_RATE}):'0 €';">
+          <div style="text-align:center;margin-top:6px;font-weight:700;color:var(--primary);">Equivale a <span id="care-eq">${d.hours ? fmtEuro(Number(d.hours)*CARE_HOUR_RATE) : "0 €"}</span></div>
+        ` : `
+          <input id="exp-amount" class="input-lg input-amount" type="number" inputmode="decimal" placeholder="45" value="${d.amount}" oninput="STATE.expenseDraft.amount=this.value;">
+        `}
+      </div>
+
+      <div class="field">
+        <label>Categoría</label>
+        <div class="btn-row">
+          ${["Terapias", "Desplazamientos", "Adaptaciones y material", "Cuidados"].map(cat => `
+            <button type="button" class="btn btn-outline ${d.category === cat ? 'selected' : ''}" style="font-size:15px;padding:10px 8px;" onclick="STATE.expenseDraft.category='${cat}';render();">${cat}</button>
+          `).join("")}
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="exp-concept">Concepto</label>
+        <input id="exp-concept" class="input-lg" type="text" placeholder="Ej. Fisioterapia, taxi..." value="${d.concept}" oninput="STATE.expenseDraft.concept=this.value;">
+      </div>
+
+      <div class="field">
+        <label for="exp-date">Fecha</label>
+        <input id="exp-date" class="input-lg" type="date" value="${d.date}" onchange="STATE.expenseDraft.date=this.value;">
+      </div>
+
+      <button type="button" class="btn btn-outline ${d.hasReceipt ? 'selected' : ''}" style="margin-bottom:14px;" onclick="STATE.expenseDraft.hasReceipt=!STATE.expenseDraft.hasReceipt;render();">
+        ${ICONS.camera} ${d.hasReceipt ? "Tique adjuntado (toca para quitar)" : "Añadir foto del tique (opcional)"}
+      </button>
+
+      <button type="button" class="btn btn-primary" onclick="saveExpense()">
+        ${ICONS.check} Guardar gasto
+      </button>
+    </div>
+  `;
+}
+
+function saveExpense() {
+  const d = STATE.expenseDraft;
+  const isCare = d.category === "Cuidados";
+  const hours = isCare ? parseFloat(d.hours) : null;
+  const amount = isCare ? (hours ? hours * CARE_HOUR_RATE : 0) : parseFloat(d.amount);
+
+  if (!amount || amount <= 0) {
+    showToast(isCare ? "Escribe cuántas horas de cuidado" : "Escribe un importe mayor que 0 €");
+    return;
+  }
+
+  const concept = (d.concept || "").trim() || (isCare ? "Cuidados familiares" : d.category);
+  const dateObj = d.date || STATE.todayKey;
+  const dayNum = parseInt(dateObj.split("-")[2] || "14", 10);
+
+  STATE.expenses.unshift({
+    id: Date.now(),
+    date: dateObj,
+    dateLabel: `${dayNum} jul`,
+    concept,
+    category: d.category,
+    amount: Math.round(amount),
+    hours: hours,
+    hasReceipt: d.hasReceipt
+  });
+
+  if (isCare && hours) STATE.careHoursTotal += hours;
+  if (STATE.aids.some(a => a.status === "pendiente")) {
+    STATE.paidWhileWaiting += Math.round(amount);
+  }
+
+  showToast(`Gasto guardado: ${concept} (${fmtEuro(amount)})`);
+  goBack();
+}
+
+/* ==========================================================================
+   PANTALLA 9: AYUDAS
+   ========================================================================== */
+function renderAids(topbar, main) {
+  topbar.innerHTML = `
+    <button class="btn-back" onclick="goBack()">${ICONS.back} Volver</button>
+    <h1 class="topbar-title">Ayudas públicas</h1>
+  `;
+
+  const pending = STATE.aids.filter(a => a.status === "pendiente");
+  const done = STATE.aids.filter(a => a.status !== "pendiente");
+
+  main.innerHTML = `
+    <button class="btn btn-primary" onclick="openNewAidModal()" style="margin-bottom:16px;">
+      ${ICONS.plus} Añadir solicitud de ayuda
+    </button>
+
+    <div class="section-label"><span>Pendientes (${pending.length})</span></div>
+    ${pending.length === 0 ? `
+      <div class="card"><p style="margin:0;color:var(--ink-soft);">No tienes ayudas pendientes ahora mismo.</p></div>
+    ` : pending.map(a => {
+      const pct = Math.min(100, Math.round((a.daysWaiting / 180) * 100));
+      const over = a.daysWaiting > 180;
+      return `
+        <div class="card">
+          <div style="font-size:20px;font-weight:800;">${a.concept}</div>
+          <div style="color:var(--ink-soft);margin:4px 0 10px;">
+            ${fmtEuro(a.requestedAmount)}${a.type === "mensual" ? " al mes" : " (pago único)"} · Pedida el ${a.requestDate}
+          </div>
+          <div class="bar-row">
+            <div class="bar-head">
+              <span style="color:${over ? 'var(--high)' : 'var(--ink)'};">${a.daysWaiting} días esperando</span>
+              <span style="color:var(--ink-soft);font-size:15px;">Límite legal: 180 días</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill ${over ? 'warm' : ''}" style="width:${pct}%"></div></div>
+          </div>
+          <div class="btn-stack">
+            <button class="btn btn-safe" onclick="openReceiveAidModal(${a.id})">${ICONS.check} Ya la he recibido</button>
+            <button class="btn btn-outline" onclick="denyAid(${a.id})">Denegada</button>
+          </div>
+        </div>
+      `;
+    }).join("")}
+
+    <div class="section-label" style="margin-top:8px;"><span>Resueltas (${done.length})</span></div>
+    ${done.map(a => `
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+          <div style="font-size:19px;font-weight:800;">${a.concept}</div>
+          <span class="pill ${a.status === 'recibida' ? 'low' : 'neutral'}" style="margin-top:0;">
+            ${a.status === "recibida" ? "Recibida" : "Denegada"}
+          </span>
+        </div>
+        ${a.status === "recibida" ? `
+          <div style="margin-top:8px;font-size:16px;">
+            Pediste <strong>${fmtEuro(a.requestedAmount)}</strong> · Recibiste <strong style="color:var(--low);">${fmtEuro(a.receivedAmount)}</strong>
+          </div>
+          <div style="font-size:15px;color:var(--ink-soft);margin-top:4px;">Tardó ${a.daysWaiting} días (resuelta el ${a.receivedDate})</div>
+        ` : `
+          <div style="margin-top:8px;font-size:15px;color:var(--ink-soft);">Pedida el ${a.requestDate} · Denegada tras ${a.daysWaiting} días</div>
+        `}
+      </div>
+    `).join("")}
+  `;
+}
+
+function openReceiveAidModal(aidId) {
+  const aid = STATE.aids.find(a => a.id === aidId);
+  if (!aid) return;
+  openModal(`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h2 style="margin:0;font-size:21px;">Ayuda recibida</h2>
+      <button class="btn-icon-top" onclick="closeModal()" aria-label="Cerrar">${ICONS.close}</button>
+    </div>
+    <p style="margin:0 0 14px;color:var(--ink-soft);"><strong>${aid.concept}</strong></p>
+    <div class="field">
+      <label for="rec-amount">Cuantía recibida (€)</label>
+      <input id="rec-amount" class="input-lg input-amount" type="number" value="${aid.requestedAmount}">
+    </div>
+    <div class="field">
+      <label for="rec-date">Fecha de resolución</label>
+      <input id="rec-date" class="input-lg" type="text" value="14 de julio">
+    </div>
+    <button class="btn btn-safe" onclick="confirmReceiveAid(${aid.id})">${ICONS.check} Confirmar ayuda recibida</button>
+  `);
+}
+
+function confirmReceiveAid(aidId) {
+  const aid = STATE.aids.find(a => a.id === aidId);
+  const amt = parseFloat(document.getElementById("rec-amount").value) || aid.requestedAmount;
+  const dt = document.getElementById("rec-date").value.trim() || "14 de julio";
+  aid.status = "recibida";
+  aid.receivedAmount = Math.round(amt);
+  aid.receivedDate = dt;
+  closeModal();
+  showToast(`Ayuda registrada: ${fmtEuro(aid.receivedAmount)}`);
+  render();
+}
+
+function denyAid(aidId) {
+  const aid = STATE.aids.find(a => a.id === aidId);
+  if (!aid) return;
+  aid.status = "denegada";
+  showToast(`Marcada como denegada: ${aid.concept}`);
+  render();
+}
+
+function openNewAidModal() {
+  openModal(`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h2 style="margin:0;font-size:21px;">Nueva ayuda solicitada</h2>
+      <button class="btn-icon-top" onclick="closeModal()" aria-label="Cerrar">${ICONS.close}</button>
+    </div>
+    <div class="field">
+      <label for="na-concept">Concepto</label>
+      <input id="na-concept" class="input-lg" type="text" placeholder="Ej. Ayuda transporte adaptado">
+    </div>
+    <div class="field">
+      <label for="na-amount">Cuantía solicitada (€)</label>
+      <input id="na-amount" class="input-lg" type="number" placeholder="600">
+    </div>
+    <div class="field">
+      <label for="na-date">Fecha de solicitud</label>
+      <input id="na-date" class="input-lg" type="text" value="14 de julio">
+    </div>
+    <div class="field">
+      <label for="na-type">Tipo de pago</label>
+      <select id="na-type" class="input-lg">
+        <option value="único">Pago único</option>
+        <option value="mensual">Pago mensual</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" onclick="saveNewAid()">${ICONS.check} Guardar ayuda</button>
+  `);
+}
+
+function saveNewAid() {
+  const concept = document.getElementById("na-concept").value.trim() || "Ayuda solicitada";
+  const amount = parseFloat(document.getElementById("na-amount").value) || 0;
+  const reqDate = document.getElementById("na-date").value.trim() || "14 de julio";
+  const type = document.getElementById("na-type").value;
+  if (amount <= 0) { showToast("Escribe la cuantía solicitada"); return; }
+  STATE.aids.unshift({
+    id: Date.now(),
+    concept,
+    requestDate: reqDate,
+    requestedAmount: Math.round(amount),
+    type,
+    status: "pendiente",
+    daysWaiting: 1,
+    receivedAmount: null,
+    receivedDate: null
+  });
+  closeModal();
+  showToast(`Ayuda añadida: ${concept}`);
+  render();
+}
+
+/* ==========================================================================
+   PANTALLA 10: PRIVACIDAD
+   ========================================================================== */
+function renderPrivacy(topbar, main) {
+  topbar.innerHTML = `
+    <button class="btn-back" onclick="goBack()">${ICONS.back} Volver</button>
+    <h1 class="topbar-title">Tu privacidad</h1>
+  `;
+
+  main.innerHTML = `
+    <div class="card">
+      <div class="section-label"><span>Tú decides sobre tus datos</span></div>
+      <p style="margin:0 0 16px;color:var(--ink-soft);">
+        Tus registros de salud son tuyos. Están cifrados y nunca se comparten sin tu permiso expreso.
+      </p>
+
+      <div class="toggle-row" style="align-items:flex-start;">
+        <div>
+          <div style="font-weight:800;">Usar mis datos para mis predicciones</div>
+          <div style="font-size:15px;color:var(--ink-soft);margin-top:4px;">Necesario para que la app aprenda qué te afecta y te avise la noche antes.</div>
+        </div>
+        <button class="switch-btn ${STATE.privacy.personalPredictions ? 'on' : ''}" onclick="STATE.privacy.personalPredictions=!STATE.privacy.personalPredictions;showToast(STATE.privacy.personalPredictions?'Predicciones personales activadas':'Predicciones personales pausadas');render();">
+          ${STATE.privacy.personalPredictions ? "Sí" : "No"}
+        </button>
+      </div>
+
+      <div class="toggle-row" style="align-items:flex-start;">
+        <div>
+          <div style="font-weight:800;">Compartir mis datos sin identificadores para investigación</div>
+          <div style="font-size:15px;color:var(--ink-soft);margin-top:4px;">Opcional y apagado por defecto. Ayuda a investigar la EM y el impacto del calor.</div>
+        </div>
+        <button class="switch-btn ${STATE.privacy.researchSharing ? 'on' : ''}" onclick="STATE.privacy.researchSharing=!STATE.privacy.researchSharing;showToast(STATE.privacy.researchSharing?'Gracias por colaborar con la investigación':'Compartir para investigación desactivado');render();">
+          ${STATE.privacy.researchSharing ? "Sí" : "No"}
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <p style="margin:0 0 14px;font-size:15px;color:var(--ink-soft);">
+        <strong>Nota importante:</strong> esta aplicación te ayuda a anticipar tu día y organizar tus gastos, pero no sustituye a tu neurólogo ni diagnostica brotes reales.
+      </p>
+      <div class="btn-stack">
+        <button id="btn-install-pwa" class="btn btn-primary" style="display:none;" onclick="triggerPwaInstall()">Instalar app en el móvil</button>
+        <button class="btn btn-outline" onclick="resetDemoData()">Reiniciar datos de la demo</button>
+      </div>
+    </div>
+  `;
+}
+
+/* ==========================================================================
+   VOZ DETERMINISTA (Web Speech API es-ES + reglas fijas + simulador fiable)
+   ========================================================================== */
+const VOICE_EXAMPLES = [
+  "Fisioterapia 45 euros",
+  "Taxi al hospital 18 euros",
+  "Fatiga 7 y estrés moderado",
+  "Ya he recibido la ayuda de dependencia"
+];
+
+function openModal(html) {
+  document.getElementById("modal-sheet").innerHTML = html;
+  document.getElementById("modal-backdrop").classList.add("open");
+}
+
+function closeModal() {
+  document.getElementById("modal-backdrop").classList.remove("open");
+  if (window._activeRec) {
+    try { window._activeRec.stop(); } catch (e) {}
+    window._activeRec = null;
+  }
+}
+
+function openVoiceModal(context = "auto") {
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const supported = Boolean(SpeechRec);
+
+  openModal(`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <h2 style="margin:0;font-size:21px;">Hablar con la app</h2>
+      <button class="btn-icon-top" onclick="closeModal()" aria-label="Cerrar">${ICONS.close}</button>
+    </div>
+    <div class="pulse-ring" id="voice-ring">${ICONS.mic}</div>
+    <p id="voice-status" style="text-align:center;font-weight:700;margin:0 0 14px;">
+      ${supported ? "Toca «Escuchar» y habla con calma" : "Tu navegador no activa el micrófono aquí. Usa un ejemplo para probar."}
+    </p>
+    <div id="voice-result"></div>
+    <div class="btn-stack" style="margin-top:12px;">
+      ${supported ? `<button class="btn btn-warm" onclick="startSpeech('${context}')">${ICONS.mic} Escuchar ahora (es-ES)</button>` : ""}
+      <button class="btn btn-outline" onclick="simulateSpeech('${context}')">Probar frase de ejemplo</button>
+    </div>
+  `);
+}
+
+function startSpeech(context) {
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRec) { simulateSpeech(context); return; }
+  const rec = new SpeechRec();
+  rec.lang = "es-ES";
+  rec.interimResults = false;
+  rec.maxAlternatives = 1;
+  window._activeRec = rec;
+
+  const ring = document.getElementById("voice-ring");
+  const status = document.getElementById("voice-status");
+  if (ring) ring.classList.add("listening");
+  if (status) status.textContent = "Escuchando… habla ahora";
+
+  rec.onresult = (ev) => {
+    const text = ev.results[0][0].transcript;
+    if (ring) ring.classList.remove("listening");
+    handleVoiceTranscript(text, context);
+  };
+  rec.onerror = () => {
+    if (ring) ring.classList.remove("listening");
+    if (status) status.textContent = "No te he oído bien. Puedes repetir o probar un ejemplo.";
+  };
+  rec.start();
+}
+
+function simulateSpeech(context) {
+  let phrase = VOICE_EXAMPLES[STATE.voiceSimIndex % VOICE_EXAMPLES.length];
+  if (context === "expense") phrase = "Fisioterapia 45 euros";
+  if (context === "quiz") phrase = "Fatiga 7, calor alto";
+  STATE.voiceSimIndex += 1;
+  handleVoiceTranscript(phrase, context);
+}
+
+/* Parser 100% determinista con reglas fijas (sin IA generativa) */
+function parseSpanishVoice(raw) {
+  const t = raw.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+  // 1. Marcar ayuda recibida
+  if (t.includes("ayuda") || t.includes("recibido") || t.includes("dependencia")) {
+    return { type: "aid", action: t.includes("denegad") ? "denegada" : "recibida", summary: "Marcar ayuda «Prestación de dependencia» como recibida" };
+  }
+
+  // 2. Gasto (importe + categoría por palabras clave)
+  const euroMatch = t.match(/(\d+(?:[.,]\d+)?)\s*(?:euros?|eur|€)/);
+  if (euroMatch || t.includes("gasto") || t.includes("fisio") || t.includes("taxi") || t.includes("chaleco")) {
+    const amount = euroMatch ? parseFloat(euroMatch[1].replace(",", ".")) : 25;
+    let category = "Terapias";
+    if (t.includes("taxi") || t.includes("bus") || t.includes("metro") || t.includes("hospital") || t.includes("desplaza")) category = "Desplazamientos";
+    else if (t.includes("chaleco") || t.includes("bano") || t.includes("material") || t.includes("adapta") || t.includes("baston")) category = "Adaptaciones y material";
+    else if (t.includes("cuidad") || t.includes("hora")) category = "Cuidados";
+    const concept = raw.replace(/\d+(?:[.,]\d+)?\s*(?:euros?|eur|€)/i, "").trim() || category;
+    return { type: "expense", amount, category, concept, summary: `Gasto: ${concept} · ${fmtEuro(amount)} (${category})` };
+  }
+
+  // 3. Cuestionario / Fatiga / Niveles / Sí-No
+  const numMatch = t.match(/\b(10|[0-9])\b/);
+  const levelMatch = t.match(/\b(nada|leve|moderado|grave|alto|alta)\b/);
+  const yesNo = t.includes(" si") || t === "si" ? true : (t.includes(" no") || t === "no" ? false : null);
+  return {
+    type: "quiz",
+    number: numMatch ? parseInt(numMatch[1], 10) : null,
+    level: levelMatch ? levelMatch[1] : null,
+    yesNo,
+    summary: [
+      numMatch ? `Número: ${numMatch[1]}` : null,
+      levelMatch ? `Nivel: ${levelMatch[1]}` : null,
+      yesNo !== null ? `Respuesta: ${yesNo ? "Sí" : "No"}` : null
+    ].filter(Boolean).join(" · ") || "Nota escuchada"
+  };
+}
+
+function handleVoiceTranscript(text) {
+  const parsed = parseSpanishVoice(text);
+  const status = document.getElementById("voice-status");
+  const box = document.getElementById("voice-result");
+  if (status) status.textContent = "He entendido esto:";
+
+  window._lastVoiceParsed = parsed;
+
+  box.innerHTML = `
+    <div class="voice-quote">«${text}»</div>
+    <div style="background:var(--surface);border:2px solid var(--border);border-radius:14px;padding:12px 14px;margin:10px 0 12px;font-weight:700;">
+      ${parsed.summary}
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-safe" onclick="applyVoiceAction()">${ICONS.check} Correcto</button>
+      <button class="btn btn-outline" onclick="editVoiceManually()">Corregir</button>
+    </div>
+  `;
+}
+
+function applyVoiceAction() {
+  const p = window._lastVoiceParsed;
+  if (!p) { closeModal(); return; }
+  closeModal();
+
+  if (p.type === "expense") {
+    STATE.expenses.unshift({
+      id: Date.now(),
+      date: STATE.todayKey,
+      dateLabel: "14 jul",
+      concept: p.concept,
+      category: p.category,
+      amount: Math.round(p.amount),
+      hours: null,
+      hasReceipt: false
+    });
+    if (STATE.aids.some(a => a.status === "pendiente")) STATE.paidWhileWaiting += Math.round(p.amount);
+    showToast(`Gasto añadido por voz: ${p.concept} (${fmtEuro(p.amount)})`);
+    render();
+  } else if (p.type === "aid") {
+    const pending = STATE.aids.find(a => a.status === "pendiente");
+    if (pending) openReceiveAidModal(pending.id);
+    else showToast("No hay ayudas pendientes");
+  } else {
+    if (!STATE.quiz) startQuiz();
+    if (p.number !== null) STATE.quiz.fatigue = p.number;
+    if (p.level) {
+      const cap = p.level === "alta" ? "Alto" : p.level.charAt(0).toUpperCase() + p.level.slice(1);
+      STATE.quiz.stress = cap;
+    }
+    showToast(`Aplicado por voz: ${p.summary}`);
+    render();
+  }
+}
+
+function editVoiceManually() {
+  const p = window._lastVoiceParsed;
+  closeModal();
+  if (p && p.type === "expense") openNewExpense({ amount: p.amount, concept: p.concept, category: p.category });
+  else if (p && p.type === "aid") navigate("ayudas");
+  else startQuiz();
+}
+
+/* ==========================================================================
+   PWA: Persistencia local, instalación y Service Worker offline
+   ========================================================================== */
+const STORAGE_KEY = "brisa_demo_state_v1";
+let deferredInstallPrompt = null;
+
+function saveState() {
+  try {
+    const snap = {
+      daysLogged: STATE.daysLogged,
+      nightDoneToday: STATE.nightDoneToday,
+      morningDoneToday: STATE.morningDoneToday,
+      prediction: STATE.prediction,
+      days: STATE.days,
+      careHoursTotal: STATE.careHoursTotal,
+      paidWhileWaiting: STATE.paidWhileWaiting,
+      expenses: STATE.expenses,
+      aids: STATE.aids,
+      privacy: STATE.privacy
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(snap));
+  } catch (e) {}
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const snap = JSON.parse(raw);
+    Object.assign(STATE, snap);
+  } catch (e) {}
+}
+
+function resetDemoData() {
+  try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+  location.reload();
+}
+
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  const btn = document.getElementById("btn-install-pwa");
+  if (btn) btn.style.display = "inline-flex";
+});
+
+async function triggerPwaInstall() {
+  if (!deferredInstallPrompt) {
+    showToast("Usa el menú de tu navegador: «Añadir a pantalla de inicio»");
+    return;
+  }
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null;
+}
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
+
+const _origRender = render;
+render = function() {
+  saveState();
+  _origRender();
+  if (deferredInstallPrompt) {
+    const btn = document.getElementById("btn-install-pwa");
+    if (btn) btn.style.display = "inline-flex";
+  }
+};
+
+/* Inicializar */
+loadState();
+render();
+</script>
+</body>
+</html>
